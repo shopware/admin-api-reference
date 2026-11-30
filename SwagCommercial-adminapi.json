@@ -29250,547 +29250,6 @@
         }
       }
     },
-    "/product-document": {
-      "get": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "List with basic information of Product Document resources.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "getProductDocumentList",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "description": "Max amount of resources to be returned in a page",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "The page to be returned",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "query",
-            "in": "query",
-            "description": "Encoded SwagQL in JSON",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "List of Product Document resources.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "total": {
-                      "type": "integer"
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/ProductDocument"
-                      }
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/data"
-                            },
-                            {
-                              "type": "array",
-                              "items": {
-                                "$ref": "#/components/schemas/ProductDocument"
-                              }
-                            }
-                          ]
-                        },
-                        "links": {
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/pagination"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "first": {
-                                  "example": "/product-document?limit=25"
-                                },
-                                "last": {
-                                  "example": "/product-document?limit=25&page=11"
-                                },
-                                "next": {
-                                  "example": "/product-document?limit=25&page=4"
-                                },
-                                "prev": {
-                                  "example": "/product-document?limit=25&page=2"
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Create a new Product Document resources.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "createProductDocument",
-        "parameters": [
-          {
-            "name": "_response",
-            "in": "query",
-            "description": "Data format for response. Empty if none is provided.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "basic",
-                "detail"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductDocument"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Detail of ProductDocument",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "data"
-                  ],
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/ProductDocument"
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/ProductDocument"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/400"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      }
-    },
-    "/search/product-document": {
-      "post": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Search for the Product Document resources.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "searchProductDocument",
-        "parameters": [
-          {
-            "name": "sw-include-search-info",
-            "in": "header",
-            "description": "Controls whether API search information is included in the response. Default is 1 (enabled), will be 0 (disabled) in the next major version.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "0",
-                "1"
-              ],
-              "default": "1"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Criteria"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "List of ProductDocument",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "total": {
-                      "type": "integer"
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/ProductDocument"
-                      }
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/ProductDocument"
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/400"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      }
-    },
-    "/product-document/{id}": {
-      "get": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Detailed information about a Product Document resource.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "getProductDocument",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Identifier for the product_document",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Detail of ProductDocument",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "data"
-                  ],
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/ProductDocument"
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/ProductDocument"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/404"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Delete a Product Document resource.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "deleteProductDocument",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Identifier for the product_document",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            }
-          },
-          {
-            "name": "_response",
-            "in": "query",
-            "description": "Data format for response. Empty if none is provided.",
-            "allowEmptyValue": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "$ref": "#/components/responses/204"
-          },
-          "404": {
-            "$ref": "#/components/responses/404"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Partially update information about a Product Document resource.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "updateProductDocument",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Identifier for the product_document",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            }
-          },
-          {
-            "name": "_response",
-            "in": "query",
-            "description": "Data format for response. Empty if none is provided.",
-            "allowEmptyValue": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "Partially update information about a Product Document resource.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductDocument"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Detail of ProductDocument",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "data"
-                  ],
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/ProductDocument"
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/ProductDocument"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/400"
-          },
-          "404": {
-            "$ref": "#/components/responses/404"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      }
-    },
-    "/aggregate/product-document": {
-      "post": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Aggregate for the Product Document resources.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "aggregateProductDocument",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "aggregations": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/components/schemas/Aggregation"
-                    }
-                  }
-                },
-                "required": [
-                  "aggregations"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "List of ProductDocument",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "total": {
-                      "type": "integer"
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/ProductDocument"
-                      }
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/ProductDocument"
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/400"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      }
-    },
     "/product-review-summary": {
       "get": {
         "tags": [
@@ -59725,6 +59184,14 @@
                 },
                 "readOnly": true
               },
+              "customerGroupIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "readOnly": true
+              },
               "customFields": {
                 "type": "object"
               },
@@ -59920,6 +59387,37 @@
                     },
                     "type": "object"
                   },
+                  "customerGroups": {
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/b2b-components-individual-pricing/4398cd1810a050caffbc7dc121434fb5/customerGroups"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "example": "customer_group"
+                            },
+                            "id": {
+                              "type": "string",
+                              "example": "3ce10f8c247d9a28c12567bf4641d306"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
                   "products": {
                     "properties": {
                       "links": {
@@ -60036,6 +59534,14 @@
             },
             "readOnly": true
           },
+          "customerGroupIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "readOnly": true
+          },
           "customFields": {
             "type": "object"
           },
@@ -60074,6 +59580,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Tag"
+            }
+          },
+          "customerGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerGroup"
             }
           },
           "products": {
@@ -60490,6 +60002,34 @@
           },
           "product": {
             "$ref": "#/components/schemas/Product"
+          }
+        },
+        "type": "object"
+      },
+      "B2bComponentsIndividualPricingCustomerGroup": {
+        "description": "Added since version: 6.7.16.0",
+        "required": [
+          "individualPricingId",
+          "customerGroupId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "individualPricingId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "customerGroupId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "individualPricing": {
+            "$ref": "#/components/schemas/B2bComponentsIndividualPricing"
+          },
+          "customerGroup": {
+            "$ref": "#/components/schemas/CustomerGroup"
           }
         },
         "type": "object"
@@ -80152,6 +79692,37 @@
                       }
                     },
                     "type": "object"
+                  },
+                  "individualPricings": {
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/customer-group/2c5176146d938e15c9f0e3d5203c19bf/individualPricings"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "example": "b2b_components_individual_pricing"
+                            },
+                            "id": {
+                              "type": "string",
+                              "example": "5246e417af07e49dc4961c49d4ad6c75"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
                   }
                 },
                 "type": "object"
@@ -80373,6 +79944,37 @@
                         "type": "string",
                         "pattern": "^[0-9a-f]{32}$",
                         "example": "ff9540fcefd24264341c5a70314b71be"
+                      }
+                    }
+                  }
+                },
+                "type": "object"
+              },
+              "individualPricings": {
+                "properties": {
+                  "links": {
+                    "type": "object",
+                    "properties": {
+                      "related": {
+                        "type": "string",
+                        "format": "uri-reference",
+                        "example": "/customer-group/2c5176146d938e15c9f0e3d5203c19bf/individualPricings"
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "example": "b2b_components_individual_pricing"
+                        },
+                        "id": {
+                          "type": "string",
+                          "example": "5246e417af07e49dc4961c49d4ad6c75"
+                        }
                       }
                     }
                   }
@@ -94078,6 +93680,10 @@
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
+              "identifier": {
+                "description": "Unique identity of the delivery in the cart the order was placed from.",
+                "type": "string"
+              },
               "shippingOrderAddressId": {
                 "description": "Unique identity of order's shipping address.",
                 "type": "string",
@@ -94417,6 +94023,10 @@
           "orderVersionId": {
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
+          },
+          "identifier": {
+            "description": "Unique identity of the delivery in the cart the order was placed from.",
+            "type": "string"
           },
           "shippingOrderAddressId": {
             "description": "Unique identity of order's shipping address.",
@@ -97308,6 +96918,10 @@
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
+              "identifier": {
+                "description": "Unique identity of the transaction in the cart the order was placed from.",
+                "type": "string"
+              },
               "paymentMethodId": {
                 "description": "Unique identity of payment method.",
                 "type": "string",
@@ -97588,6 +97202,10 @@
           "orderVersionId": {
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
+          },
+          "identifier": {
+            "description": "Unique identity of the transaction in the cart the order was placed from.",
+            "type": "string"
           },
           "paymentMethodId": {
             "description": "Unique identity of payment method.",
@@ -108656,6 +108274,10 @@
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
+              "identifier": {
+                "description": "Unique identity of the delivery in the cart the quote was created from.",
+                "type": "string"
+              },
               "shippingMethodId": {
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
@@ -108873,6 +108495,10 @@
           "quoteVersionId": {
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
+          },
+          "identifier": {
+            "description": "Unique identity of the delivery in the cart the quote was created from.",
+            "type": "string"
           },
           "shippingMethodId": {
             "type": "string",
@@ -111540,6 +111166,10 @@
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
+              "identifier": {
+                "description": "Unique identity of the transaction in the cart the quote was created from.",
+                "type": "string"
+              },
               "paymentMethodId": {
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
@@ -111717,6 +111347,10 @@
           "quoteVersionId": {
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
+          },
+          "identifier": {
+            "description": "Unique identity of the transaction in the cart the quote was created from.",
+            "type": "string"
           },
           "paymentMethodId": {
             "type": "string",
