@@ -27627,6 +27627,547 @@
         }
       }
     },
+    "/order-return-label": {
+      "get": {
+        "tags": [
+          "Order Return Label"
+        ],
+        "summary": "List with basic information of Order Return Label resources.",
+        "description": "",
+        "operationId": "getOrderReturnLabelList",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Max amount of resources to be returned in a page",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page to be returned",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "description": "Encoded SwagQL in JSON",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of Order Return Label resources.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderReturnLabel"
+                      }
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/data"
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/OrderReturnLabel"
+                              }
+                            }
+                          ]
+                        },
+                        "links": {
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/pagination"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "first": {
+                                  "example": "/order-return-label?limit=25"
+                                },
+                                "last": {
+                                  "example": "/order-return-label?limit=25&page=11"
+                                },
+                                "next": {
+                                  "example": "/order-return-label?limit=25&page=4"
+                                },
+                                "prev": {
+                                  "example": "/order-return-label?limit=25&page=2"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Order Return Label"
+        ],
+        "summary": "Create a new Order Return Label resources.",
+        "description": "",
+        "operationId": "createOrderReturnLabel",
+        "parameters": [
+          {
+            "name": "_response",
+            "in": "query",
+            "description": "Data format for response. Empty if none is provided.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "basic",
+                "detail"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderReturnLabel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Detail of OrderReturnLabel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderReturnLabel"
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/OrderReturnLabel"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      }
+    },
+    "/search/order-return-label": {
+      "post": {
+        "tags": [
+          "Order Return Label"
+        ],
+        "summary": "Search for the Order Return Label resources.",
+        "description": "",
+        "operationId": "searchOrderReturnLabel",
+        "parameters": [
+          {
+            "name": "sw-include-search-info",
+            "in": "header",
+            "description": "Controls whether API search information is included in the response. Default is 1 (enabled), will be 0 (disabled) in the next major version.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Criteria"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "List of OrderReturnLabel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderReturnLabel"
+                      }
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OrderReturnLabel"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      }
+    },
+    "/order-return-label/{id}": {
+      "get": {
+        "tags": [
+          "Order Return Label"
+        ],
+        "summary": "Detailed information about a Order Return Label resource.",
+        "description": "",
+        "operationId": "getOrderReturnLabel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identifier for the order_return_label",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail of OrderReturnLabel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderReturnLabel"
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/OrderReturnLabel"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Order Return Label"
+        ],
+        "summary": "Delete a Order Return Label resource.",
+        "description": "",
+        "operationId": "deleteOrderReturnLabel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identifier for the order_return_label",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "_response",
+            "in": "query",
+            "description": "Data format for response. Empty if none is provided.",
+            "allowEmptyValue": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/204"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Order Return Label"
+        ],
+        "summary": "Partially update information about a Order Return Label resource.",
+        "description": "",
+        "operationId": "updateOrderReturnLabel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identifier for the order_return_label",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "_response",
+            "in": "query",
+            "description": "Data format for response. Empty if none is provided.",
+            "allowEmptyValue": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Partially update information about a Order Return Label resource.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderReturnLabel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Detail of OrderReturnLabel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderReturnLabel"
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/OrderReturnLabel"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      }
+    },
+    "/aggregate/order-return-label": {
+      "post": {
+        "tags": [
+          "Order Return Label"
+        ],
+        "summary": "Aggregate for the Order Return Label resources.",
+        "description": "Available since: 6.6.10.0",
+        "operationId": "aggregateOrderReturnLabel",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aggregations": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Aggregation"
+                    }
+                  }
+                },
+                "required": [
+                  "aggregations"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "List of OrderReturnLabel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderReturnLabel"
+                      }
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OrderReturnLabel"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      }
+    },
     "/order-return-line-item": {
       "get": {
         "tags": [
@@ -28691,6 +29232,547 @@
                           "type": "array",
                           "items": {
                             "$ref": "#/components/schemas/OrderReturnLineItemReason"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      }
+    },
+    "/order-return-product-restriction": {
+      "get": {
+        "tags": [
+          "Order Return Product Restriction"
+        ],
+        "summary": "List with basic information of Order Return Product Restriction resources.",
+        "description": "",
+        "operationId": "getOrderReturnProductRestrictionList",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Max amount of resources to be returned in a page",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page to be returned",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "description": "Encoded SwagQL in JSON",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of Order Return Product Restriction resources.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderReturnProductRestriction"
+                      }
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/data"
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/OrderReturnProductRestriction"
+                              }
+                            }
+                          ]
+                        },
+                        "links": {
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/pagination"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "first": {
+                                  "example": "/order-return-product-restriction?limit=25"
+                                },
+                                "last": {
+                                  "example": "/order-return-product-restriction?limit=25&page=11"
+                                },
+                                "next": {
+                                  "example": "/order-return-product-restriction?limit=25&page=4"
+                                },
+                                "prev": {
+                                  "example": "/order-return-product-restriction?limit=25&page=2"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Order Return Product Restriction"
+        ],
+        "summary": "Create a new Order Return Product Restriction resources.",
+        "description": "",
+        "operationId": "createOrderReturnProductRestriction",
+        "parameters": [
+          {
+            "name": "_response",
+            "in": "query",
+            "description": "Data format for response. Empty if none is provided.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "basic",
+                "detail"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderReturnProductRestriction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Detail of OrderReturnProductRestriction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderReturnProductRestriction"
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/OrderReturnProductRestriction"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      }
+    },
+    "/search/order-return-product-restriction": {
+      "post": {
+        "tags": [
+          "Order Return Product Restriction"
+        ],
+        "summary": "Search for the Order Return Product Restriction resources.",
+        "description": "",
+        "operationId": "searchOrderReturnProductRestriction",
+        "parameters": [
+          {
+            "name": "sw-include-search-info",
+            "in": "header",
+            "description": "Controls whether API search information is included in the response. Default is 1 (enabled), will be 0 (disabled) in the next major version.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Criteria"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "List of OrderReturnProductRestriction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderReturnProductRestriction"
+                      }
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OrderReturnProductRestriction"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      }
+    },
+    "/order-return-product-restriction/{id}": {
+      "get": {
+        "tags": [
+          "Order Return Product Restriction"
+        ],
+        "summary": "Detailed information about a Order Return Product Restriction resource.",
+        "description": "",
+        "operationId": "getOrderReturnProductRestriction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identifier for the order_return_product_restriction",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail of OrderReturnProductRestriction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderReturnProductRestriction"
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/OrderReturnProductRestriction"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Order Return Product Restriction"
+        ],
+        "summary": "Delete a Order Return Product Restriction resource.",
+        "description": "",
+        "operationId": "deleteOrderReturnProductRestriction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identifier for the order_return_product_restriction",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "_response",
+            "in": "query",
+            "description": "Data format for response. Empty if none is provided.",
+            "allowEmptyValue": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/204"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Order Return Product Restriction"
+        ],
+        "summary": "Partially update information about a Order Return Product Restriction resource.",
+        "description": "",
+        "operationId": "updateOrderReturnProductRestriction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identifier for the order_return_product_restriction",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "_response",
+            "in": "query",
+            "description": "Data format for response. Empty if none is provided.",
+            "allowEmptyValue": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Partially update information about a Order Return Product Restriction resource.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderReturnProductRestriction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Detail of OrderReturnProductRestriction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderReturnProductRestriction"
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/OrderReturnProductRestriction"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      }
+    },
+    "/aggregate/order-return-product-restriction": {
+      "post": {
+        "tags": [
+          "Order Return Product Restriction"
+        ],
+        "summary": "Aggregate for the Order Return Product Restriction resources.",
+        "description": "Available since: 6.6.10.0",
+        "operationId": "aggregateOrderReturnProductRestriction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aggregations": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Aggregation"
+                    }
+                  }
+                },
+                "required": [
+                  "aggregations"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "List of OrderReturnProductRestriction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderReturnProductRestriction"
+                      }
+                    }
+                  }
+                }
+              },
+              "application/vnd.api+json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/success"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OrderReturnProductRestriction"
                           }
                         }
                       }
@@ -48610,14 +49692,105 @@
         }
       }
     },
-    "/api/_action/order/{orderId}/order-return/{orderReturnId}/add-items": {
+    "/api/_action/order-return/{orderReturnId}/add-items": {
       "post": {
         "tags": [
           "Admin API",
           "Order Return Management"
         ],
         "summary": "Add items to order return",
-        "description": "The merchant is able to add items to an existing return.",
+        "description": "Adds items to a return that is not done, cancelled or declined.",
+        "operationId": "addReturnItems",
+        "parameters": [
+          {
+            "name": "orderReturnId",
+            "in": "path",
+            "description": "Identifier of the order return",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "orderLineItems"
+                ],
+                "properties": {
+                  "orderLineItems": {
+                    "description": "A list of the order line items, which need to be added to return",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "orderLineItemId",
+                        "quantity"
+                      ],
+                      "properties": {
+                        "orderLineItemId": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "internalComment": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "includesShippingCosts": {
+                    "description": "Adds the shipping costs of the order to the return",
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Items were added to the return."
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "description": "The return is done, cancelled or declined, or the available return quantity would be exceeded."
+          },
+          "500": {
+            "description": "The commercial license check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/_action/order/{orderId}/order-return/{orderReturnId}/add-items": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Add items to order return (deprecated)",
+        "description": "Adds items to a return that is not done, cancelled or declined.\n\n**Deprecated:** This endpoint is deprecated and will be removed in v6.8.0. Use `POST /_action/order-return/{orderReturnId}/add-items` instead.",
         "operationId": "addItemsToReturn",
         "parameters": [
           {
@@ -48672,6 +49845,10 @@
                         }
                       }
                     }
+                  },
+                  "includesShippingCosts": {
+                    "description": "Adds the shipping costs of the order to the return",
+                    "type": "boolean"
                   }
                 }
               }
@@ -48680,14 +49857,19 @@
         },
         "responses": {
           "204": {
-            "$ref": "#/components/responses/204",
-            "description": "The list of items added to return successful."
+            "description": "Items were added to the return."
           },
           "400": {
             "$ref": "#/components/responses/400"
           },
           "401": {
             "$ref": "#/components/responses/401"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "description": "The return is done, cancelled or declined, or the available return quantity would be exceeded."
           },
           "500": {
             "description": "The commercial license check failed.",
@@ -48698,6 +49880,340 @@
                 }
               }
             }
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/_action/order-return-line-item/{orderReturnLineItemId}/update": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Update an item of an order return",
+        "description": "Updates the quantity, refund amount, reason or internal comment of an item of a return that is not done, cancelled or declined. Only the given fields change. The quantity of a draft is checked when the draft is finalized. When the quantity changes without a refund amount, the refund amount is calculated for the new quantity, minus the share of the promotions of the order. When the quantity of a returned item changes, its order line item is set to returned or returned partially again, from all of its returns, unless it is cancelled.",
+        "operationId": "updateReturnItem",
+        "parameters": [
+          {
+            "name": "orderReturnLineItemId",
+            "in": "path",
+            "description": "Identifier of the order return line item",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "minProperties": 1,
+                "properties": {
+                  "quantity": {
+                    "description": "Returned quantity",
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "refundAmount": {
+                    "description": "Amount refunded for the item. If omitted while the quantity changes, it is calculated for the new quantity.",
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "reasonId": {
+                    "description": "Identifier of the return reason",
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "internalComment": {
+                    "description": "Comment for the merchant",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The return item was updated."
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "409": {
+            "description": "The return is done, cancelled or declined, or the available return quantity would be exceeded."
+          },
+          "500": {
+            "description": "The commercial license check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/_action/order-return/{orderReturnId}/remove-items": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Remove items from an order return",
+        "description": "Removes items from a return that is not done, cancelled or declined. The reserved quantities of the removed items are released, the order line-item states stay unchanged.",
+        "operationId": "removeReturnItems",
+        "parameters": [
+          {
+            "name": "orderReturnId",
+            "in": "path",
+            "description": "Identifier of the order return",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "orderReturnLineItemIds"
+                ],
+                "properties": {
+                  "orderReturnLineItemIds": {
+                    "description": "A list of the order return line items, which need to be removed from the return",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Items were removed from the return."
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "description": "The return is done, cancelled or declined, or the request would remove all of its items."
+          },
+          "500": {
+            "description": "The commercial license check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/_action/order-return/{orderReturnId}/can-be-restored": {
+      "get": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Check whether the line-item states of an order return can be restored",
+        "description": "Returns whether the order return has captured line-item states. Cancelling or declining a return without them releases the quantities but keeps the line-item states.",
+        "operationId": "canBeRestoredOrderReturn",
+        "parameters": [
+          {
+            "name": "orderReturnId",
+            "in": "path",
+            "description": "Identifier of the order return",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the line-item states can be restored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "canBeRestored"
+                  ],
+                  "properties": {
+                    "canBeRestored": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          }
+        }
+      }
+    },
+    "/api/_action/order-return/{orderReturnId}/shipping-costs": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Update the shipping costs of an order return",
+        "description": "Includes the shipping costs of the order in the refund of the return or removes them, and recalculates the return totals.",
+        "operationId": "updateOrderReturnShippingCosts",
+        "parameters": [
+          {
+            "name": "orderReturnId",
+            "in": "path",
+            "description": "Identifier of the order return",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "includesShippingCosts"
+                ],
+                "properties": {
+                  "includesShippingCosts": {
+                    "description": "Whether the shipping costs of the order are refunded with the return.",
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/204",
+            "description": "The shipping costs and totals of the return were updated."
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "description": "The return is done, cancelled or declined.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/_action/order-return/{orderReturnId}/state/{transition}": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Transition an order return",
+        "description": "Transitions an order return through the return lifecycle. If the quantities go back to the order, the cancel and decline transitions restore the captured line-item states, returns without captured states keep them. The complete transition sets the return items still in `return_requested` to `returned` and derives the states of their order line items from the returned quantities. The order line items of declined return items become `declined`, or `returned_partially` when any of their quantity was returned, and the declined quantities are released. Reopening a completed return reserves them again. The parents of these order line items follow their returnable children.",
+        "operationId": "transitionOrderReturn",
+        "parameters": [
+          {
+            "name": "orderReturnId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          {
+            "name": "transition",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "releaseQuantities": {
+                    "description": "Whether the quantities of the return go back to the order when it is cancelled or declined. Ignored for other transitions.",
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "$ref": "#/components/responses/204",
+            "description": "The order return was transitioned."
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "description": "The return is terminal or cannot be transitioned."
           }
         }
       }
@@ -48747,6 +50263,11 @@
                         }
                       }
                     }
+                  },
+                  "finalize": {
+                    "description": "Creates the return as draft and finalizes it to `open` in the same transaction. If the finalization fails, no return is stored. Without it, the return stays a draft.",
+                    "type": "boolean",
+                    "default": false
                   }
                 }
               }
@@ -48770,6 +50291,9 @@
           },
           "401": {
             "$ref": "#/components/responses/401"
+          },
+          "409": {
+            "description": "The return could not be finalized, for example because the order already has an active return or the quantities are no longer available."
           },
           "500": {
             "description": "The commercial license check failed.",
@@ -48925,6 +50449,9 @@
           "401": {
             "$ref": "#/components/responses/401"
           },
+          "409": {
+            "description": "The return of an item is a draft (ORDER_RETURN__RETURN_DRAFT), or done, cancelled or declined (ORDER_RETURN__RETURN_TERMINAL)."
+          },
           "500": {
             "description": "The commercial license check failed.",
             "content": {
@@ -48944,8 +50471,8 @@
           "Admin API",
           "Order Return Management"
         ],
-        "summary": "Calculate Amount",
-        "description": "Calculate Amount",
+        "summary": "Recalculate the totals of an order return",
+        "description": "Recalculates and saves the totals of an order return, e.g. after an extension changed the return through the DAL. Terminal returns are rejected.",
         "operationId": "calculateAmount",
         "parameters": [
           {
@@ -48962,13 +50489,22 @@
         "responses": {
           "204": {
             "$ref": "#/components/responses/204",
-            "description": "The return has calculate amount successfully."
+            "description": "The totals of the return were recalculated."
           },
           "400": {
             "$ref": "#/components/responses/400"
           },
           "401": {
             "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "description": "The return is terminal."
           },
           "500": {
             "description": "The commercial license check failed.",
@@ -48983,6 +50519,202 @@
         }
       }
     },
+    "/api/_action/order-return-line-item/{orderReturnLineItemId}/calculate-refund": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Calculate the refund of a return item",
+        "description": "Calculates the refund the given quantity of a return item would get, without changing the item. Each order promotion gives back the share of the returned quantity. Respects the order version of the `sw-version-id` header.",
+        "operationId": "calculateReturnItemRefund",
+        "parameters": [
+          {
+            "name": "orderReturnLineItemId",
+            "in": "path",
+            "description": "Identifier of the order return line item",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "quantity"
+                ],
+                "properties": {
+                  "quantity": {
+                    "description": "Returned quantity to calculate the refund for",
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The refund of the given quantity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "refundAmount",
+                    "subtotal",
+                    "discounts"
+                  ],
+                  "properties": {
+                    "refundAmount": {
+                      "description": "Suggested refund amount after the promotion shares",
+                      "type": "number"
+                    },
+                    "subtotal": {
+                      "description": "Price of the given quantity before the promotion shares",
+                      "type": "number"
+                    },
+                    "discounts": {
+                      "description": "Share of each order promotion in the returned quantity",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "label",
+                          "discountType",
+                          "value",
+                          "discountScope",
+                          "amount"
+                        ],
+                        "properties": {
+                          "id": {
+                            "description": "Identifier of the promotion line item of the order",
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{32}$"
+                          },
+                          "label": {
+                            "description": "Label of the promotion line item",
+                            "type": "string"
+                          },
+                          "discountType": {
+                            "description": "Discount type of the promotion, for example `percentage` or `absolute`",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "value": {
+                            "description": "Configured discount value of the promotion",
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "discountScope": {
+                            "description": "Scope of the promotion discount, for example `cart`",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "amount": {
+                            "description": "Share of the promotion discount in the returned quantity",
+                            "type": "number"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "409": {
+            "description": "The quantity exceeds the ordered quantity."
+          },
+          "500": {
+            "description": "The commercial license check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/_action/order/{orderId}/return-quantities": {
+      "get": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Get the return quantities of an order",
+        "description": "Returns the quantity reserved by returns for each order line item. Drafts, returns whose quantities went back to the order and cancelled return line items reserve no quantities. Respects the order version of the `sw-version-id` header.",
+        "operationId": "getOrderReturnQuantities",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "description": "Identifier of the order",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The return quantities, keyed by order line item identifier.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "reserved"
+                    ],
+                    "properties": {
+                      "reserved": {
+                        "description": "Quantity reserved by returns.",
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          }
+        }
+      }
+    },
     "/api/_action/customer/{customerId}/turnover": {
       "get": {
         "tags": [
@@ -48990,7 +50722,7 @@
           "Order Return Management"
         ],
         "summary": "Get turn over value of an customer",
-        "description": "Get turn over value of an customer",
+        "description": "Get turn over value of an customer. Requires the `order:read`, `order_return:read` and `customer:read` privileges.",
         "operationId": "customerTurnOver",
         "parameters": [
           {
@@ -49022,6 +50754,9 @@
           "401": {
             "$ref": "#/components/responses/401"
           },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
           "500": {
             "description": "The commercial license check failed.",
             "content": {
@@ -49031,6 +50766,422 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/_action/return-management/sales-channel/{salesChannelId}/reasons/remove-inheritance": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Give a sales channel its own return reasons",
+        "description": "Replaces the return reasons of the sales channel with copies of the reasons for all sales channels, except the default reason, in one transaction.",
+        "operationId": "removeReturnReasonInheritance",
+        "parameters": [
+          {
+            "name": "salesChannelId",
+            "in": "path",
+            "description": "Identifier of the sales channel",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The sales channel has its own return reasons."
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          }
+        }
+      }
+    },
+    "/api/_action/return-management/sales-channel/{salesChannelId}/reasons/restore-inheritance": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Let a sales channel inherit the return reasons",
+        "description": "Deletes the return reasons of the sales channel, so it uses the reasons for all sales channels again.",
+        "operationId": "restoreReturnReasonInheritance",
+        "parameters": [
+          {
+            "name": "salesChannelId",
+            "in": "path",
+            "description": "Identifier of the sales channel",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The sales channel inherits the return reasons."
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          }
+        }
+      }
+    },
+    "/api/_action/return-management/sales-channel/{salesChannelId}/returnable-products/remove-inheritance": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Give a sales channel its own returnable products",
+        "description": "Replaces the return restrictions of the sales channel with copies of the restrictions for all sales channels and copies the returnable products setting, in one transaction.",
+        "operationId": "removeReturnableProductsInheritance",
+        "parameters": [
+          {
+            "name": "salesChannelId",
+            "in": "path",
+            "description": "Identifier of the sales channel",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The sales channel has its own returnable products."
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          }
+        }
+      }
+    },
+    "/api/_action/return-management/sales-channel/{salesChannelId}/returnable-products/restore-inheritance": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Let a sales channel inherit the returnable products",
+        "description": "Deletes the returnable products setting and the return restrictions of the sales channel in one transaction, so it uses the ones for all sales channels again.",
+        "operationId": "restoreReturnableProductsInheritance",
+        "parameters": [
+          {
+            "name": "salesChannelId",
+            "in": "path",
+            "description": "Identifier of the sales channel",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The sales channel inherits the returnable products."
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          }
+        }
+      }
+    },
+    "/api/_action/order-return/{orderReturnId}/partial-cancellation/create": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management",
+          "Experimental"
+        ],
+        "summary": "Create the partial cancellation of an order return through the Document V2 pipeline",
+        "description": "Creates a partial cancellation that covers only the items and the refunded shipping of the given order return, like `/_action/order/document-v2/create`. Without a return, that core route creates a partial cancellation of all returns. The document config stores `custom.orderReturnId` and `custom.returnNumber`. Experimental API, not part of our backwards compatibility promise, thus this API can introduce breaking changes at any time.",
+        "operationId": "createOrderReturnPartialCancellation",
+        "parameters": [
+          {
+            "name": "orderReturnId",
+            "in": "path",
+            "description": "Identifier of the order return the partial cancellation covers. It has to belong to the order of the request.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "orderId",
+                  "documentType",
+                  "formats"
+                ],
+                "properties": {
+                  "orderId": {
+                    "description": "Identifier of the order for which the document should be created.",
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "documentType": {
+                    "description": "Document type technical name, always `partial_cancellation`.",
+                    "type": "string",
+                    "example": "partial_cancellation",
+                    "enum": [
+                      "partial_cancellation"
+                    ]
+                  },
+                  "formats": {
+                    "description": "File format technical names to generate. Must be selected from `documentTypes[documentType].formats` returned by `/_action/order/document-v2/available-types`.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "pdf",
+                      "zugferd_xml"
+                    ]
+                  },
+                  "documentNumber": {
+                    "description": "Optional document number. When omitted, the Document V2 service generates the next number.",
+                    "type": "string"
+                  },
+                  "documentComment": {
+                    "description": "Optional document comment.",
+                    "type": "string"
+                  },
+                  "documentDate": {
+                    "description": "Optional document date as an ISO 8601 date-time string.",
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-07-13T00:00:00.000+00:00"
+                  },
+                  "referencedDocumentId": {
+                    "description": "Optional identifier of the invoice the partial cancellation refers to. When omitted, the order's latest invoice is used.",
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  }
+                },
+                "example": {
+                  "orderId": "018f5972f9ea72a0be49f7c39f72a2a0",
+                  "documentType": "partial_cancellation",
+                  "formats": [
+                    "pdf",
+                    "zugferd_xml"
+                  ],
+                  "documentNumber": "1002",
+                  "documentDate": "2026-07-13T00:00:00.000+00:00",
+                  "documentComment": "Customer requested a copy."
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Document created successfully. Use `documentId` and one of the returned `formats` to download the created file through `/_action/order/document-v2/{documentId}/download/{format}`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "deepLinkCode",
+                    "documentId",
+                    "documentNumber",
+                    "formats"
+                  ],
+                  "properties": {
+                    "deepLinkCode": {
+                      "description": "A unique hash code which is required to download the generated document.",
+                      "type": "string"
+                    },
+                    "documentId": {
+                      "description": "Identifier of the document.",
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    "documentNumber": {
+                      "description": "The document number assigned to the generated document.",
+                      "type": "string"
+                    },
+                    "formats": {
+                      "description": "The generated formats. Use one of these values as the `format` path parameter when downloading the document.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "example": {
+                    "deepLinkCode": "COp6DlWc2JgUn3XOb7QzKXWcWIVrH8XN",
+                    "documentId": "018f5972f9ea72a0be49f7c39f72a2a0",
+                    "documentNumber": "1002",
+                    "formats": [
+                      "pdf",
+                      "zugferd_xml"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "404": {
+            "description": "The order return does not exist or belongs to another order."
+          }
+        }
+      }
+    },
+    "/api/_action/order-return/{orderReturnId}/partial-cancellation/preview": {
+      "post": {
+        "tags": [
+          "Admin API",
+          "Order Return Management",
+          "Experimental"
+        ],
+        "summary": "Preview the partial cancellation of an order return through the Document V2 pipeline",
+        "description": "Renders the partial cancellation of the given order return in one format without persisting it, like `/_action/order/document-v2/preview`. Experimental API, not part of our backwards compatibility promise, thus this API can introduce breaking changes at any time.",
+        "operationId": "previewOrderReturnPartialCancellation",
+        "parameters": [
+          {
+            "name": "orderReturnId",
+            "in": "path",
+            "description": "Identifier of the order return the partial cancellation covers. It has to belong to the order of the request.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "orderId",
+                  "documentType",
+                  "format"
+                ],
+                "properties": {
+                  "orderId": {
+                    "description": "Identifier of the order for which the document should be previewed.",
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "documentType": {
+                    "description": "Document type technical name, always `partial_cancellation`.",
+                    "type": "string",
+                    "example": "partial_cancellation",
+                    "enum": [
+                      "partial_cancellation"
+                    ]
+                  },
+                  "format": {
+                    "description": "File format technical name to preview. Must be selected from `documentTypes[documentType].formats` returned by `/_action/order/document-v2/available-types`.",
+                    "type": "string",
+                    "example": "html"
+                  },
+                  "documentNumber": {
+                    "description": "Optional document number to render in the preview.",
+                    "type": "string"
+                  },
+                  "documentComment": {
+                    "description": "Optional document comment to render in the preview.",
+                    "type": "string"
+                  },
+                  "documentDate": {
+                    "description": "Optional document date as an ISO 8601 date-time string.",
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-07-13T00:00:00.000+00:00"
+                  },
+                  "referencedDocumentId": {
+                    "description": "Optional identifier of the invoice the partial cancellation refers to. When omitted, the order's latest invoice is used.",
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  }
+                },
+                "example": {
+                  "orderId": "018f5972f9ea72a0be49f7c39f72a2a0",
+                  "documentType": "partial_cancellation",
+                  "format": "html",
+                  "documentNumber": "1002",
+                  "documentDate": "2026-07-13T00:00:00.000+00:00",
+                  "documentComment": "Preview comment."
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The previewed document.",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Contains the inline document filename.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "404": {
+            "description": "The order return does not exist or belongs to another order."
           }
         }
       }
@@ -49173,6 +51324,54 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/_action/customer/company-account-name-fields": {
+      "get": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "Check whether a company account needs a contact person",
+        "description": "Resolves the login registration setting `core.loginRegistration.nameFieldsRequiredForCompanyAccounts` for a sales channel, or for the shop when no sales channel is given, and returns whether a commercial customer of it still needs a first and a last name.",
+        "operationId": "getCompanyAccountNameFieldsRequirement",
+        "parameters": [
+          {
+            "name": "salesChannelId",
+            "in": "query",
+            "description": "The sales channel whose settings are resolved. Without it the shop wide settings apply.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether a commercial customer of the sales channel needs a contact person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "contactPersonRequired"
+                  ],
+                  "properties": {
+                    "contactPersonRequired": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Missing privileges. The route requires `customer:read`."
           }
         }
       }
@@ -55554,6 +57753,10 @@
               "deepLinkCode": {
                 "type": "string"
               },
+              "customerVisible": {
+                "type": "boolean",
+                "readOnly": true
+              },
               "relatedFolderId": {
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
@@ -56130,6 +58333,10 @@
           },
           "deepLinkCode": {
             "type": "string"
+          },
+          "customerVisible": {
+            "type": "boolean",
+            "readOnly": true
           },
           "relatedFolderId": {
             "type": "string",
@@ -76062,6 +78269,10 @@
                 "description": "Last name of the customer.",
                 "type": "string"
               },
+              "displayName": {
+                "description": "The name to render for this customer: the contact person, or the company when a commercial account has none. Runtime field, cannot be used as part of the criteria.",
+                "type": "string"
+              },
               "email": {
                 "description": "Email ID of the customer.",
                 "type": "string"
@@ -77766,6 +79977,10 @@
           },
           "lastName": {
             "description": "Last name of the customer.",
+            "type": "string"
+          },
+          "displayName": {
+            "description": "The name to render for this customer: the contact person, or the company when a commercial account has none. Runtime field, cannot be used as part of the criteria.",
             "type": "string"
           },
           "email": {
@@ -81421,6 +83636,10 @@
                 "description": "Whether to display the customer VAT ID.",
                 "type": "boolean"
               },
+              "displayInCustomerAccount": {
+                "description": "Whether documents of this type are shown in the customer account once sent.",
+                "type": "boolean"
+              },
               "customFields": {
                 "type": "object"
               },
@@ -81623,6 +83842,10 @@
           },
           "displayCustomerVatId": {
             "description": "Whether to display the customer VAT ID.",
+            "type": "boolean"
+          },
+          "displayInCustomerAccount": {
+            "description": "Whether documents of this type are shown in the customer account once sent.",
             "type": "boolean"
           },
           "customFields": {
@@ -87073,6 +89296,38 @@
                     },
                     "type": "object"
                   },
+                  "orderReturnLabels": {
+                    "description": "Return labels stored in this media. The media cannot be deleted while a label uses it.",
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/media/3b563524fdb17b4a86590470d40bef74/orderReturnLabels"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "example": "order_return_label"
+                            },
+                            "id": {
+                              "type": "string",
+                              "example": "e6a10ec7b4df0320a36fa0c3dac59fc4"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
                   "mediaAiTag": {
                     "properties": {
                       "links": {
@@ -88254,6 +90509,38 @@
                         "id": {
                           "type": "string",
                           "example": "260be9ecb281c4ff04e7189bb18a35bd"
+                        }
+                      }
+                    }
+                  }
+                },
+                "type": "object"
+              },
+              "orderReturnLabels": {
+                "description": "Return labels stored in this media. The media cannot be deleted while a label uses it.",
+                "properties": {
+                  "links": {
+                    "type": "object",
+                    "properties": {
+                      "related": {
+                        "type": "string",
+                        "format": "uri-reference",
+                        "example": "/media/3b563524fdb17b4a86590470d40bef74/orderReturnLabels"
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "example": "order_return_label"
+                        },
+                        "id": {
+                          "type": "string",
+                          "example": "e6a10ec7b4df0320a36fa0c3dac59fc4"
                         }
                       }
                     }
@@ -91491,6 +93778,7 @@
                     "type": "object"
                   },
                   "returns": {
+                    "description": "Returns of the order.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -92689,6 +94977,7 @@
                 "type": "object"
               },
               "returns": {
+                "description": "Returns of the order.",
                 "properties": {
                   "links": {
                     "type": "object",
@@ -93422,6 +95711,10 @@
                 "description": "Name of the company.",
                 "type": "string"
               },
+              "displayName": {
+                "description": "The name to render for this order customer: the contact person, or the company when there is none. Runtime field, cannot be used as part of the criteria.",
+                "type": "string"
+              },
               "title": {
                 "description": "Title name given to the customer like Dr, prof. etc.",
                 "type": "string"
@@ -93601,6 +95894,10 @@
           },
           "company": {
             "description": "Name of the company.",
+            "type": "string"
+          },
+          "displayName": {
+            "description": "The name to render for this order customer: the contact person, or the company when there is none. Runtime field, cannot be used as part of the criteria.",
             "type": "string"
           },
           "title": {
@@ -94729,6 +97026,7 @@
               "extensions": {
                 "properties": {
                   "returns": {
+                    "description": "Return line items that return this order line item.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -94760,10 +97058,12 @@
                     "type": "object"
                   },
                   "stateId": {
+                    "description": "Identifier of the return state of the order line item.",
                     "type": "string",
                     "pattern": "^[0-9a-f]{32}$"
                   },
                   "state": {
+                    "description": "Return state of the order line item.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -95290,6 +97590,7 @@
           "extensions": {
             "properties": {
               "returns": {
+                "description": "Return line items that return this order line item.",
                 "properties": {
                   "links": {
                     "type": "object",
@@ -95321,10 +97622,12 @@
                 "type": "object"
               },
               "stateId": {
+                "description": "Identifier of the return state of the order line item.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "state": {
+                "description": "Return state of the order line item.",
                 "properties": {
                   "links": {
                     "type": "object",
@@ -95825,14 +98128,17 @@
                 "pattern": "^[0-9a-f]{32}$"
               },
               "versionId": {
+                "description": "Version identifier of the return.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "orderId": {
+                "description": "Identifier of the order to which this return belongs.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "orderVersionId": {
+                "description": "Version identifier of the associated order.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
@@ -95939,34 +98245,55 @@
                 "type": "object"
               },
               "stateId": {
+                "description": "Identifier of the current state of the return.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "returnNumber": {
+                "description": "Unique number of the return.",
                 "type": "string"
               },
               "requestedAt": {
+                "description": "Date and time when the return was requested.",
                 "type": "string",
                 "format": "date-time"
               },
               "amountTotal": {
+                "description": "Total refund amount of the return, including taxes.",
                 "type": "number",
                 "format": "float"
               },
               "amountNet": {
+                "description": "Net refund amount of the return, excluding taxes.",
                 "type": "number",
                 "format": "float"
               },
               "internalComment": {
+                "description": "Comment on the return that is only visible in the Administration.",
+                "type": "string"
+              },
+              "trackingCode": {
+                "description": "Tracking number of the return shipment.",
+                "type": "string"
+              },
+              "customerComment": {
+                "description": "Information for the customer, shown in the Storefront.",
                 "type": "string"
               },
               "createdById": {
+                "description": "Identifier of the user who created the return.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "updatedById": {
+                "description": "Identifier of the user who last updated the return.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
+              },
+              "quantitiesReleased": {
+                "description": "Whether the quantities of the cancelled or declined return went back to the order.",
+                "type": "boolean",
+                "readOnly": true
               },
               "createdAt": {
                 "type": "string",
@@ -95981,6 +98308,7 @@
               "relationships": {
                 "properties": {
                   "order": {
+                    "description": "Order to which this return belongs.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -96010,6 +98338,7 @@
                     "type": "object"
                   },
                   "state": {
+                    "description": "Current state of the return.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -96039,6 +98368,7 @@
                     "type": "object"
                   },
                   "createdBy": {
+                    "description": "User who created the return.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -96068,6 +98398,7 @@
                     "type": "object"
                   },
                   "updatedBy": {
+                    "description": "User who last updated the return.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -96097,6 +98428,7 @@
                     "type": "object"
                   },
                   "lineItems": {
+                    "description": "Line items of the return.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -96126,6 +98458,70 @@
                       }
                     },
                     "type": "object"
+                  },
+                  "labels": {
+                    "description": "Return labels of the return.",
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/order-return/f69f638340dfe19ae7ae215a7d5a8670/labels"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "example": "order_return_label"
+                            },
+                            "id": {
+                              "type": "string",
+                              "example": "42cecfeff00cc916fef4f64e7b921079"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "stateMachineHistoryEntries": {
+                    "description": "State history of the return.",
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/order-return/f69f638340dfe19ae7ae215a7d5a8670/stateMachineHistoryEntries"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "example": "state_machine_history"
+                            },
+                            "id": {
+                              "type": "string",
+                              "example": "c78c7ea361b7def0876b75bd1bd37879"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
                   }
                 },
                 "type": "object"
@@ -96149,14 +98545,17 @@
             "pattern": "^[0-9a-f]{32}$"
           },
           "versionId": {
+            "description": "Version identifier of the return.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "orderId": {
+            "description": "Identifier of the order to which this return belongs.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "orderVersionId": {
+            "description": "Version identifier of the associated order.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
@@ -96263,34 +98662,55 @@
             "type": "object"
           },
           "stateId": {
+            "description": "Identifier of the current state of the return.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "returnNumber": {
+            "description": "Unique number of the return.",
             "type": "string"
           },
           "requestedAt": {
+            "description": "Date and time when the return was requested.",
             "type": "string",
             "format": "date-time"
           },
           "amountTotal": {
+            "description": "Total refund amount of the return, including taxes.",
             "type": "number",
             "format": "float"
           },
           "amountNet": {
+            "description": "Net refund amount of the return, excluding taxes.",
             "type": "number",
             "format": "float"
           },
           "internalComment": {
+            "description": "Comment on the return that is only visible in the Administration.",
+            "type": "string"
+          },
+          "trackingCode": {
+            "description": "Tracking number of the return shipment.",
+            "type": "string"
+          },
+          "customerComment": {
+            "description": "Information for the customer, shown in the Storefront.",
             "type": "string"
           },
           "createdById": {
+            "description": "Identifier of the user who created the return.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "updatedById": {
+            "description": "Identifier of the user who last updated the return.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
+          },
+          "quantitiesReleased": {
+            "description": "Whether the quantities of the cancelled or declined return went back to the order.",
+            "type": "boolean",
+            "readOnly": true
           },
           "createdAt": {
             "type": "string",
@@ -96303,22 +98723,215 @@
             "readOnly": true
           },
           "order": {
-            "$ref": "#/components/schemas/Order"
+            "$ref": "#/components/schemas/Order",
+            "description": "Order to which this return belongs."
           },
           "state": {
-            "$ref": "#/components/schemas/StateMachineState"
+            "$ref": "#/components/schemas/StateMachineState",
+            "description": "Current state of the return."
           },
           "createdBy": {
-            "$ref": "#/components/schemas/User"
+            "$ref": "#/components/schemas/User",
+            "description": "User who created the return."
           },
           "updatedBy": {
-            "$ref": "#/components/schemas/User"
+            "$ref": "#/components/schemas/User",
+            "description": "User who last updated the return."
           },
           "lineItems": {
+            "description": "Line items of the return.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderReturnLineItem"
             }
+          },
+          "labels": {
+            "description": "Return labels of the return.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderReturnLabel"
+            }
+          },
+          "stateMachineHistoryEntries": {
+            "description": "State history of the return.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StateMachineHistory"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "OrderReturnLabelJsonApi": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/resource"
+          },
+          {
+            "required": [
+              "id",
+              "orderReturnId"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "versionId": {
+                "description": "Version identifier of the return label.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "orderReturnId": {
+                "description": "Identifier of the return to which this label belongs.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "orderReturnVersionId": {
+                "description": "Version identifier of the associated return.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "labelMediaId": {
+                "description": "Identifier of the media containing the return label file.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "labelUrl": {
+                "description": "External URL of the return label.",
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "readOnly": true
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "readOnly": true
+              },
+              "relationships": {
+                "properties": {
+                  "return": {
+                    "description": "Return to which this label belongs.",
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/order-return-label/31b77130e84075834ed877385c701d52/return"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "example": "order_return"
+                          },
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{32}$",
+                            "example": "e70c4df10ef0983b9c8c31bd06b2a2c3"
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "labelMedia": {
+                    "description": "Media containing the return label file.",
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/order-return-label/31b77130e84075834ed877385c701d52/labelMedia"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "example": "media"
+                          },
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{32}$",
+                            "example": "c30a5fdaf2bab6190d5555660dd6be7b"
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "OrderReturnLabel": {
+        "required": [
+          "id",
+          "orderReturnId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "versionId": {
+            "description": "Version identifier of the return label.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "orderReturnId": {
+            "description": "Identifier of the return to which this label belongs.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "orderReturnVersionId": {
+            "description": "Version identifier of the associated return.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "labelMediaId": {
+            "description": "Identifier of the media containing the return label file.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "labelUrl": {
+            "description": "External URL of the return label.",
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "return": {
+            "$ref": "#/components/schemas/OrderReturn",
+            "description": "Return to which this label belongs."
+          },
+          "labelMedia": {
+            "$ref": "#/components/schemas/Media",
+            "description": "Media containing the return label file."
           }
         },
         "type": "object"
@@ -96333,7 +98946,6 @@
               "id",
               "orderReturnId",
               "orderLineItemId",
-              "reasonId",
               "quantity",
               "price",
               "stateId"
@@ -96344,30 +98956,41 @@
                 "pattern": "^[0-9a-f]{32}$"
               },
               "versionId": {
+                "description": "Version identifier of the return line item.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "orderReturnId": {
+                "description": "Identifier of the return to which this line item belongs.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "orderReturnVersionId": {
+                "description": "Version identifier of the associated return.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "orderLineItemId": {
+                "description": "Identifier of the order line item that is returned.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "orderLineItemVersionId": {
+                "description": "Version identifier of the associated order line item.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "reasonId": {
+                "description": "Identifier of the return reason. Empty once the reason was deleted.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
+              "reasonContent": {
+                "description": "Text of the return reason in the order language at the time it was chosen. It stays when the reason is renamed or deleted.",
+                "type": "string"
+              },
               "quantity": {
+                "description": "Returned quantity of the order line item.",
                 "type": "integer",
                 "format": "int64"
               },
@@ -96437,20 +99060,24 @@
                 "type": "object"
               },
               "refundAmount": {
+                "description": "Amount refunded for the line item. It starts as the calculated refund and the merchant can change it.",
                 "type": "number",
                 "format": "float"
               },
               "restockQuantity": {
+                "description": "Quantity of the returned items that goes back into stock. It is not used to update the stock.",
                 "type": "integer",
                 "format": "int64"
               },
               "internalComment": {
+                "description": "Comment on the line item that is only visible in the Administration.",
                 "type": "string"
               },
               "customFields": {
                 "type": "object"
               },
               "stateId": {
+                "description": "Identifier of the current state of the line item.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
@@ -96467,6 +99094,7 @@
               "relationships": {
                 "properties": {
                   "reason": {
+                    "description": "Return reason of the line item. Empty once the reason was deleted.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -96496,6 +99124,7 @@
                     "type": "object"
                   },
                   "state": {
+                    "description": "Current state of the line item.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -96525,6 +99154,7 @@
                     "type": "object"
                   },
                   "return": {
+                    "description": "Return to which this line item belongs.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -96554,6 +99184,7 @@
                     "type": "object"
                   },
                   "lineItem": {
+                    "description": "Order line item that is returned.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -96595,7 +99226,6 @@
           "id",
           "orderReturnId",
           "orderLineItemId",
-          "reasonId",
           "quantity",
           "price",
           "stateId"
@@ -96606,30 +99236,41 @@
             "pattern": "^[0-9a-f]{32}$"
           },
           "versionId": {
+            "description": "Version identifier of the return line item.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "orderReturnId": {
+            "description": "Identifier of the return to which this line item belongs.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "orderReturnVersionId": {
+            "description": "Version identifier of the associated return.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "orderLineItemId": {
+            "description": "Identifier of the order line item that is returned.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "orderLineItemVersionId": {
+            "description": "Version identifier of the associated order line item.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "reasonId": {
+            "description": "Identifier of the return reason. Empty once the reason was deleted.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
+          "reasonContent": {
+            "description": "Text of the return reason in the order language at the time it was chosen. It stays when the reason is renamed or deleted.",
+            "type": "string"
+          },
           "quantity": {
+            "description": "Returned quantity of the order line item.",
             "type": "integer",
             "format": "int64"
           },
@@ -96699,20 +99340,24 @@
             "type": "object"
           },
           "refundAmount": {
+            "description": "Amount refunded for the line item. It starts as the calculated refund and the merchant can change it.",
             "type": "number",
             "format": "float"
           },
           "restockQuantity": {
+            "description": "Quantity of the returned items that goes back into stock. It is not used to update the stock.",
             "type": "integer",
             "format": "int64"
           },
           "internalComment": {
+            "description": "Comment on the line item that is only visible in the Administration.",
             "type": "string"
           },
           "customFields": {
             "type": "object"
           },
           "stateId": {
+            "description": "Identifier of the current state of the line item.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
@@ -96727,16 +99372,20 @@
             "readOnly": true
           },
           "reason": {
-            "$ref": "#/components/schemas/OrderReturnLineItemReason"
+            "$ref": "#/components/schemas/OrderReturnLineItemReason",
+            "description": "Return reason of the line item. Empty once the reason was deleted."
           },
           "state": {
-            "$ref": "#/components/schemas/StateMachineState"
+            "$ref": "#/components/schemas/StateMachineState",
+            "description": "Current state of the line item."
           },
           "return": {
-            "$ref": "#/components/schemas/OrderReturn"
+            "$ref": "#/components/schemas/OrderReturn",
+            "description": "Return to which this line item belongs."
           },
           "lineItem": {
-            "$ref": "#/components/schemas/OrderLineItem"
+            "$ref": "#/components/schemas/OrderLineItem",
+            "description": "Order line item that is returned."
           }
         },
         "type": "object"
@@ -96757,10 +99406,30 @@
                 "pattern": "^[0-9a-f]{32}$"
               },
               "reasonKey": {
+                "description": "Technical name of the return reason, unique per sales channel.",
                 "type": "string"
               },
+              "salesChannelId": {
+                "description": "Sales channel the reason belongs to. Reasons without a sales channel apply to every sales channel that defines none of its own.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "priority": {
+                "description": "Order in which the reason is offered to the customer, lowest first.",
+                "type": "integer",
+                "format": "int64"
+              },
+              "active": {
+                "description": "Whether the reason is offered to the customer. Inactive reasons stay assigned to the returns that already use them.",
+                "type": "boolean"
+              },
               "content": {
+                "description": "Text the customer sees when choosing this reason.",
                 "type": "string"
+              },
+              "locked": {
+                "description": "Locked reasons, like the default reason, can neither be changed nor deleted.",
+                "type": "boolean"
               },
               "createdAt": {
                 "type": "string",
@@ -96778,6 +99447,7 @@
               "relationships": {
                 "properties": {
                   "lineItems": {
+                    "description": "Return line items that were requested with this reason. They keep the reason text when the reason is deleted.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -96827,10 +99497,30 @@
             "pattern": "^[0-9a-f]{32}$"
           },
           "reasonKey": {
+            "description": "Technical name of the return reason, unique per sales channel.",
             "type": "string"
           },
+          "salesChannelId": {
+            "description": "Sales channel the reason belongs to. Reasons without a sales channel apply to every sales channel that defines none of its own.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "priority": {
+            "description": "Order in which the reason is offered to the customer, lowest first.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "active": {
+            "description": "Whether the reason is offered to the customer. Inactive reasons stay assigned to the returns that already use them.",
+            "type": "boolean"
+          },
           "content": {
+            "description": "Text the customer sees when choosing this reason.",
             "type": "string"
+          },
+          "locked": {
+            "description": "Locked reasons, like the default reason, can neither be changed nor deleted.",
+            "type": "boolean"
           },
           "createdAt": {
             "type": "string",
@@ -96846,10 +99536,181 @@
             "type": "object"
           },
           "lineItems": {
+            "description": "Return line items that were requested with this reason. They keep the reason text when the reason is deleted.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderReturnLineItem"
             }
+          }
+        },
+        "type": "object"
+      },
+      "OrderReturnProductRestrictionJsonApi": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/resource"
+          },
+          {
+            "required": [
+              "id",
+              "productStreamId"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "salesChannelId": {
+                "description": "Sales channel the restriction belongs to. Restrictions without a sales channel apply to every sales channel that defines none of its own.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "productStreamId": {
+                "description": "Dynamic product group whose products cannot be returned.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "priority": {
+                "description": "Order in which restrictions supply the reason when a product matches several, lowest first.",
+                "type": "integer",
+                "format": "int64"
+              },
+              "reason": {
+                "description": "Text the customer sees for products of this group.",
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "readOnly": true
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "readOnly": true
+              },
+              "translated": {
+                "type": "object"
+              },
+              "relationships": {
+                "properties": {
+                  "salesChannel": {
+                    "description": "Sales channel the restriction belongs to.",
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/order-return-product-restriction/4a08696ef0961273ab866d51e0ebb454/salesChannel"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "example": "sales_channel"
+                          },
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{32}$",
+                            "example": "ec3712a84143b57e0db620eaac6e55b8"
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "productStream": {
+                    "description": "Dynamic product group whose products cannot be returned.",
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/order-return-product-restriction/4a08696ef0961273ab866d51e0ebb454/productStream"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "example": "product_stream"
+                          },
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{32}$",
+                            "example": "49561f6faa0badfce831a183d2ec7c2f"
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "OrderReturnProductRestriction": {
+        "required": [
+          "id",
+          "productStreamId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "salesChannelId": {
+            "description": "Sales channel the restriction belongs to. Restrictions without a sales channel apply to every sales channel that defines none of its own.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "productStreamId": {
+            "description": "Dynamic product group whose products cannot be returned.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "priority": {
+            "description": "Order in which restrictions supply the reason when a product matches several, lowest first.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "reason": {
+            "description": "Text the customer sees for products of this group.",
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "translated": {
+            "type": "object"
+          },
+          "salesChannel": {
+            "$ref": "#/components/schemas/SalesChannel",
+            "description": "Sales channel the restriction belongs to."
+          },
+          "productStream": {
+            "$ref": "#/components/schemas/ProductStream",
+            "description": "Dynamic product group whose products cannot be returned."
           }
         },
         "type": "object"
@@ -103285,6 +106146,38 @@
               },
               "extensions": {
                 "properties": {
+                  "orderReturnProductRestrictions": {
+                    "description": "Return restrictions that use this product stream.",
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/product-stream/8f4cdc10a7afbd7f3948c6f8cd5c4801/orderReturnProductRestrictions"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "example": "order_return_product_restriction"
+                            },
+                            "id": {
+                              "type": "string",
+                              "example": "dba1ff92d4107c5da502c699d3c1eaaa"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
                   "individualPricingRule": {
                     "properties": {
                       "links": {
@@ -103597,6 +106490,38 @@
           },
           "extensions": {
             "properties": {
+              "orderReturnProductRestrictions": {
+                "description": "Return restrictions that use this product stream.",
+                "properties": {
+                  "links": {
+                    "type": "object",
+                    "properties": {
+                      "related": {
+                        "type": "string",
+                        "format": "uri-reference",
+                        "example": "/product-stream/8f4cdc10a7afbd7f3948c6f8cd5c4801/orderReturnProductRestrictions"
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "example": "order_return_product_restriction"
+                        },
+                        "id": {
+                          "type": "string",
+                          "example": "dba1ff92d4107c5da502c699d3c1eaaa"
+                        }
+                      }
+                    }
+                  }
+                },
+                "type": "object"
+              },
               "individualPricingRule": {
                 "properties": {
                   "links": {
@@ -112966,6 +115891,38 @@
                     },
                     "type": "object"
                   },
+                  "orderReturnProductRestrictions": {
+                    "description": "Return restrictions of this sales channel.",
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/sales-channel/e497ee380a9e2a5e9812e9e0bf504045/orderReturnProductRestrictions"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "example": "order_return_product_restriction"
+                            },
+                            "id": {
+                              "type": "string",
+                              "example": "dba1ff92d4107c5da502c699d3c1eaaa"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
                   "quotes": {
                     "properties": {
                       "links": {
@@ -114709,6 +117666,38 @@
                         "id": {
                           "type": "string",
                           "example": "2d5d14f95af035cbd8437948de61f94c"
+                        }
+                      }
+                    }
+                  }
+                },
+                "type": "object"
+              },
+              "orderReturnProductRestrictions": {
+                "description": "Return restrictions of this sales channel.",
+                "properties": {
+                  "links": {
+                    "type": "object",
+                    "properties": {
+                      "related": {
+                        "type": "string",
+                        "format": "uri-reference",
+                        "example": "/sales-channel/e497ee380a9e2a5e9812e9e0bf504045/orderReturnProductRestrictions"
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "example": "order_return_product_restriction"
+                        },
+                        "id": {
+                          "type": "string",
+                          "example": "dba1ff92d4107c5da502c699d3c1eaaa"
                         }
                       }
                     }
@@ -121678,6 +124667,7 @@
                     "type": "object"
                   },
                   "orderReturns": {
+                    "description": "Returns in this state.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -121709,6 +124699,7 @@
                     "type": "object"
                   },
                   "orderReturnLineItems": {
+                    "description": "Return line items in this state.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -121740,6 +124731,7 @@
                     "type": "object"
                   },
                   "orderLineItems": {
+                    "description": "Order line items in this return state.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -122260,6 +125252,7 @@
                 "type": "object"
               },
               "orderReturns": {
+                "description": "Returns in this state.",
                 "properties": {
                   "links": {
                     "type": "object",
@@ -122291,6 +125284,7 @@
                 "type": "object"
               },
               "orderReturnLineItems": {
+                "description": "Return line items in this state.",
                 "properties": {
                   "links": {
                     "type": "object",
@@ -122322,6 +125316,7 @@
                 "type": "object"
               },
               "orderLineItems": {
+                "description": "Order line items in this return state.",
                 "properties": {
                   "links": {
                     "type": "object",
@@ -124115,6 +127110,10 @@
               "company": {
                 "type": "string"
               },
+              "displayName": {
+                "description": "Runtime field, cannot be used as part of the criteria.",
+                "type": "string"
+              },
               "title": {
                 "type": "string"
               },
@@ -124276,6 +127275,10 @@
             "type": "string"
           },
           "company": {
+            "type": "string"
+          },
+          "displayName": {
+            "description": "Runtime field, cannot be used as part of the criteria.",
             "type": "string"
           },
           "title": {
@@ -134628,12 +137631,20 @@
       "description": "The endpoint for operations on Order Return"
     },
     {
+      "name": "Order Return Label",
+      "description": "The endpoint for operations on Order Return Label"
+    },
+    {
       "name": "Order Return Line Item",
       "description": "The endpoint for operations on Order Return Line Item"
     },
     {
       "name": "Order Return Line Item Reason",
       "description": "The endpoint for operations on Order Return Line Item Reason"
+    },
+    {
+      "name": "Order Return Product Restriction",
+      "description": "The endpoint for operations on Order Return Product Restriction"
     },
     {
       "name": "Order Transaction",
