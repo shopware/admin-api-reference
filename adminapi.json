@@ -77852,6 +77852,54 @@
         }
       }
     },
+    "/_action/customer/company-account-name-fields": {
+      "get": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "Check whether a company account needs a contact person",
+        "description": "Resolves the login registration setting `core.loginRegistration.nameFieldsRequiredForCompanyAccounts` for a sales channel, or for the shop when no sales channel is given, and returns whether a commercial customer of it still needs a first and a last name.",
+        "operationId": "getCompanyAccountNameFieldsRequirement",
+        "parameters": [
+          {
+            "name": "salesChannelId",
+            "in": "query",
+            "description": "The sales channel whose settings are resolved. Without it the shop wide settings apply.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether a commercial customer of the sales channel needs a contact person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "contactPersonRequired"
+                  ],
+                  "properties": {
+                    "contactPersonRequired": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Missing privileges. The route requires `customer:read`."
+          }
+        }
+      }
+    },
     "/_action/customer-convert/{customerId}": {
       "post": {
         "tags": [
@@ -92355,6 +92403,10 @@
                 "description": "Last name of the customer.",
                 "type": "string"
               },
+              "displayName": {
+                "description": "The name to render for this customer: the contact person, or the company when a commercial account has none. Runtime field, cannot be used as part of the criteria.",
+                "type": "string"
+              },
               "email": {
                 "description": "Email ID of the customer.",
                 "type": "string"
@@ -93166,6 +93218,10 @@
           },
           "lastName": {
             "description": "Last name of the customer.",
+            "type": "string"
+          },
+          "displayName": {
+            "description": "The name to render for this customer: the contact person, or the company when a commercial account has none. Runtime field, cannot be used as part of the criteria.",
             "type": "string"
           },
           "email": {
@@ -95230,6 +95286,10 @@
                 "description": "Whether to display the customer VAT ID.",
                 "type": "boolean"
               },
+              "displayInCustomerAccount": {
+                "description": "Whether documents of this type are shown in the customer account once sent.",
+                "type": "boolean"
+              },
               "customFields": {
                 "type": "object"
               },
@@ -95433,6 +95493,10 @@
           },
           "displayCustomerVatId": {
             "description": "Whether to display the customer VAT ID.",
+            "type": "boolean"
+          },
+          "displayInCustomerAccount": {
+            "description": "Whether documents of this type are shown in the customer account once sent.",
             "type": "boolean"
           },
           "customFields": {
@@ -105322,6 +105386,10 @@
                 "description": "Name of the company.",
                 "type": "string"
               },
+              "displayName": {
+                "description": "The name to render for this order customer: the contact person, or the company when there is none. Runtime field, cannot be used as part of the criteria.",
+                "type": "string"
+              },
               "title": {
                 "description": "Title name given to the customer like Dr, prof. etc.",
                 "type": "string"
@@ -105504,6 +105572,10 @@
           },
           "company": {
             "description": "Name of the company.",
+            "type": "string"
+          },
+          "displayName": {
+            "description": "The name to render for this order customer: the contact person, or the company when there is none. Runtime field, cannot be used as part of the criteria.",
             "type": "string"
           },
           "title": {
