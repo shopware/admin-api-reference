@@ -5424,6 +5424,372 @@
           }
         }
       }
+    },
+    "/_action/customer/company-account-name-fields": {
+      "get": {
+        "tags": [
+          "Customer"
+        ],
+        "summary": "Check whether a company account needs a contact person",
+        "description": "Resolves the login registration setting `core.loginRegistration.nameFieldsRequiredForCompanyAccounts` for a sales channel, or for the shop when no sales channel is given, and returns whether a commercial customer of it still needs a first and a last name.",
+        "operationId": "getCompanyAccountNameFieldsRequirement",
+        "parameters": [
+          {
+            "name": "salesChannelId",
+            "in": "query",
+            "description": "The sales channel whose settings are resolved. Without it the shop wide settings apply.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether a commercial customer of the sales channel needs a contact person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "contactPersonRequired"
+                  ],
+                  "properties": {
+                    "contactPersonRequired": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Missing privileges. The route requires `customer:read`."
+          }
+        }
+      }
+    },
+    "/_action/media/{mediaId}/convert-caption-file": {
+      "post": {
+        "tags": [
+          "Asset Management"
+        ],
+        "summary": "Convert a SubRip caption file to WebVTT",
+        "description": "Stores a WebVTT copy of a SubRip caption file (.srt) as a new media entity in the same folder. The SubRip file stays untouched, the copy of a private file is private as well. Files larger than 5 MB are rejected.",
+        "operationId": "convertCaptionFile",
+        "parameters": [
+          {
+            "name": "mediaId",
+            "in": "path",
+            "required": true,
+            "description": "ID of the SubRip media entity",
+            "schema": {
+              "$ref": "#/components/schemas/MediaId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The WebVTT copy was created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "mediaId"
+                  ],
+                  "properties": {
+                    "mediaId": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$",
+                      "description": "ID of the new WebVTT media entity."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The media is not a SubRip file, contains no captions or is too large"
+          },
+          "404": {
+            "description": "SubRip file not found"
+          }
+        }
+      }
+    },
+    "/_action/media/{mediaId}/video-caption-file": {
+      "get": {
+        "tags": [
+          "Asset Management"
+        ],
+        "summary": "Read the text of a caption file",
+        "description": "Returns the content of a caption file (WebVTT) from the API origin, so clients can read it when media is delivered from another origin without CORS headers. Files larger than 5 MB are rejected.",
+        "operationId": "getVideoCaptionFile",
+        "parameters": [
+          {
+            "name": "mediaId",
+            "in": "path",
+            "required": true,
+            "description": "ID of the WebVTT media entity",
+            "schema": {
+              "$ref": "#/components/schemas/MediaId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Content of the caption file",
+            "content": {
+              "text/vtt": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The media is not a caption file or is too large"
+          },
+          "404": {
+            "description": "Caption file not found"
+          }
+        }
+      }
+    },
+    "/_action/media/{mediaId}/video-captions": {
+      "post": {
+        "tags": [
+          "Asset Management"
+        ],
+        "summary": "Set the caption files of a video",
+        "description": "Replaces the caption files (WebVTT) linked to a video media entity. An empty list removes all captions. Every caption file needs its own language and can only be linked to one video. At most one caption is the default: the first one marked as `default`. Without a default, players start with captions switched off.",
+        "operationId": "assignVideoCaptions",
+        "parameters": [
+          {
+            "name": "mediaId",
+            "in": "path",
+            "required": true,
+            "description": "ID of the video media entity",
+            "schema": {
+              "$ref": "#/components/schemas/MediaId"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "captions"
+                ],
+                "properties": {
+                  "captions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "mediaId",
+                        "language"
+                      ],
+                      "properties": {
+                        "mediaId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{32}$",
+                          "description": "ID of the WebVTT media entity."
+                        },
+                        "language": {
+                          "type": "string",
+                          "description": "Language of the caption file as a BCP 47 language tag, for example `en` or `de-DE`."
+                        },
+                        "label": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 255,
+                          "description": "Name shown in the caption menu of the player. Players fall back to the language when it is empty."
+                        },
+                        "default": {
+                          "type": "boolean",
+                          "description": "Whether this caption file is the default one."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Video captions saved successfully"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Video or caption file not found"
+          }
+        }
+      }
+    },
+    "/_action/product-export/validate": {
+      "post": {
+        "tags": [
+          "Product Export"
+        ],
+        "summary": "Validate a product export",
+        "description": "Renders the product export and checks for template and provider validation errors. Requires the `product_export:update` privilege.",
+        "operationId": "validateProductExport",
+        "requestBody": {
+          "required": true,
+          "description": "Send all required fields. The controller reads the request values directly; missing or incorrectly typed values can result in HTTP 500.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "productStreamId",
+                  "includeVariants",
+                  "encoding",
+                  "fileFormat",
+                  "fileName",
+                  "accessKey",
+                  "salesChannelId",
+                  "salesChannelDomainId",
+                  "currencyId"
+                ],
+                "properties": {
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "headerTemplate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "bodyTemplate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "footerTemplate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "productStreamId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "includeVariants": {
+                    "type": "boolean"
+                  },
+                  "encoding": {
+                    "type": "string"
+                  },
+                  "fileFormat": {
+                    "type": "string"
+                  },
+                  "fileName": {
+                    "type": "string"
+                  },
+                  "accessKey": {
+                    "type": "string"
+                  },
+                  "provider": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "feedLabel": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "salesChannelId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "salesChannelDomainId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "currencyId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rendered export failed validation. Returned while the 6.8 feature flag is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductExportValidationResult"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Validation completed without errors."
+          },
+          "400": {
+            "$ref": "#/components/responses/400",
+            "description": "The template cannot be rendered."
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404",
+            "description": "The product stream contains no products for export."
+          },
+          "422": {
+            "description": "The rendered export failed validation. Returned when the 6.8 feature flag is active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductExportValidationResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The sales channel or domain could not be resolved, or a required request field was missing or had an invalid type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/failure"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -12756,6 +13122,10 @@
                 "description": "Last name of the customer.",
                 "type": "string"
               },
+              "displayName": {
+                "description": "The name to render for this customer: the contact person, or the company when a commercial account has none. Runtime field, cannot be used as part of the criteria.",
+                "type": "string"
+              },
               "email": {
                 "description": "Email ID of the customer.",
                 "type": "string"
@@ -13565,6 +13935,10 @@
           },
           "lastName": {
             "description": "Last name of the customer.",
+            "type": "string"
+          },
+          "displayName": {
+            "description": "The name to render for this customer: the contact person, or the company when a commercial account has none. Runtime field, cannot be used as part of the criteria.",
             "type": "string"
           },
           "email": {
@@ -14912,10 +15286,10 @@
           {
             "required": [
               "id",
-              "name",
               "min",
               "max",
-              "unit"
+              "unit",
+              "name"
             ],
             "properties": {
               "id": {
@@ -15031,10 +15405,10 @@
         "description": "Added since version: 6.0.0.0",
         "required": [
           "id",
-          "name",
           "min",
           "max",
-          "unit"
+          "unit",
+          "name"
         ],
         "properties": {
           "id": {
@@ -15573,6 +15947,10 @@
                 "description": "Whether to display the customer VAT ID.",
                 "type": "boolean"
               },
+              "displayInCustomerAccount": {
+                "description": "Whether documents of this type are shown in the customer account once sent.",
+                "type": "boolean"
+              },
               "customFields": {
                 "type": "object"
               },
@@ -15775,6 +16153,10 @@
           },
           "displayCustomerVatId": {
             "description": "Whether to display the customer VAT ID.",
+            "type": "boolean"
+          },
+          "displayInCustomerAccount": {
+            "description": "Whether documents of this type are shown in the customer account once sent.",
             "type": "boolean"
           },
           "customFields": {
@@ -17616,7 +17998,8 @@
                 "readOnly": true
               },
               "mcpAllowlist": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "customFields": {
                 "type": "object"
@@ -17809,7 +18192,8 @@
             "readOnly": true
           },
           "mcpAllowlist": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "customFields": {
             "type": "object"
@@ -25536,6 +25920,10 @@
                 "description": "Name of the company.",
                 "type": "string"
               },
+              "displayName": {
+                "description": "The name to render for this order customer: the contact person, or the company when there is none. Runtime field, cannot be used as part of the criteria.",
+                "type": "string"
+              },
               "title": {
                 "description": "Title name given to the customer like Dr, prof. etc.",
                 "type": "string"
@@ -25715,6 +26103,10 @@
           },
           "company": {
             "description": "Name of the company.",
+            "type": "string"
+          },
+          "displayName": {
+            "description": "The name to render for this order customer: the contact person, or the company when there is none. Runtime field, cannot be used as part of the criteria.",
             "type": "string"
           },
           "title": {
@@ -32189,8 +32581,8 @@
           {
             "required": [
               "id",
-              "name",
-              "productId"
+              "productId",
+              "name"
             ],
             "properties": {
               "id": {
@@ -32356,8 +32748,8 @@
         "description": "Added since version: 6.1.0.0",
         "required": [
           "id",
-          "name",
-          "productId"
+          "productId",
+          "name"
         ],
         "properties": {
           "id": {
@@ -49830,12 +50222,14 @@
                 "readOnly": true
               },
               "mcpAllowlist": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "lastUpdatedPasswordAt": {
                 "description": "Parameter that indicates when the password was last updated by the user.",
                 "type": "string",
-                "format": "date-time"
+                "format": "date-time",
+                "readOnly": true
               },
               "timeZone": {
                 "description": "Time configuration in the user's profile.",
@@ -50323,12 +50717,14 @@
             "readOnly": true
           },
           "mcpAllowlist": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "lastUpdatedPasswordAt": {
             "description": "Parameter that indicates when the password was last updated by the user.",
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "readOnly": true
           },
           "timeZone": {
             "description": "Time configuration in the user's profile.",
@@ -52782,6 +53178,47 @@
               "null"
             ],
             "description": "The current latest revision defined for the consent. null when the consent does not use revisions."
+          }
+        }
+      },
+      "ProductExportValidationResult": {
+        "type": "object",
+        "required": [
+          "content",
+          "errors"
+        ],
+        "properties": {
+          "content": {
+            "description": "Rendered export content as UTF-8.",
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "message",
+                "line",
+                "column"
+              ],
+              "properties": {
+                "message": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "column": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              }
+            }
           }
         }
       },
