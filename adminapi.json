@@ -90545,6 +90545,37 @@
                     },
                     "type": "object"
                   },
+                  "vatIdCustomers": {
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/country/59716c97497eb9694541f7c3d37b1a4d/vatIdCustomers"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "example": "customer"
+                            },
+                            "id": {
+                              "type": "string",
+                              "example": "f8e17e8f34e86ba95397cc565e675c54"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
                   "orderAddresses": {
                     "properties": {
                       "links": {
@@ -90868,6 +90899,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CustomerAddress"
+            }
+          },
+          "vatIdCustomers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Customer"
             }
           },
           "orderAddresses": {
@@ -92733,6 +92770,11 @@
                 "description": "Titles or honorifics like Mr, Mrs, etc.",
                 "type": "string"
               },
+              "vatIdCountryId": {
+                "description": "The EU member state whose VAT ID format the first VAT ID matches. Derived from `vatIds` on every write, never entered by the customer.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
               "affiliateCode": {
                 "description": "An affiliate code is an identification option with which website operators can mark outgoing links.",
                 "type": "string"
@@ -93153,6 +93195,35 @@
                     },
                     "type": "object"
                   },
+                  "vatIdCountry": {
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/customer/ce26601dac0dea138b7295f02b7620a7/vatIdCountry"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "example": "country"
+                          },
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{32}$",
+                            "example": "b01176105e623fc94b48df68280eabea"
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
                   "addresses": {
                     "description": "All addresses saved for the customer",
                     "properties": {
@@ -93550,6 +93621,11 @@
             "description": "Titles or honorifics like Mr, Mrs, etc.",
             "type": "string"
           },
+          "vatIdCountryId": {
+            "description": "The EU member state whose VAT ID format the first VAT ID matches. Derived from `vatIds` on every write, never entered by the customer.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
           "affiliateCode": {
             "description": "An affiliate code is an identification option with which website operators can mark outgoing links.",
             "type": "string"
@@ -93735,6 +93811,9 @@
           "salutation": {
             "$ref": "#/components/schemas/Salutation",
             "description": "Customer salutation (e.g., Mr., Mrs., Ms.)"
+          },
+          "vatIdCountry": {
+            "$ref": "#/components/schemas/Country"
           },
           "addresses": {
             "description": "All addresses saved for the customer",
