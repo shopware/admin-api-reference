@@ -7,7 +7,7 @@
       "name": "MIT",
       "url": "https://github.com/shopware/shopware/blob/trunk/LICENSE"
     },
-    "version": "6.7.17.0"
+    "version": "6.7.17.1"
   },
   "servers": [
     {
@@ -4884,547 +4884,6 @@
         }
       }
     },
-    "/product-document": {
-      "get": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "List with basic information of Product Document resources.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "getProductDocumentList",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "description": "Max amount of resources to be returned in a page",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "The page to be returned",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "query",
-            "in": "query",
-            "description": "Encoded SwagQL in JSON",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "List of Product Document resources.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "total": {
-                      "type": "integer"
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/ProductDocument"
-                      }
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/data"
-                            },
-                            {
-                              "type": "array",
-                              "items": {
-                                "$ref": "#/components/schemas/ProductDocument"
-                              }
-                            }
-                          ]
-                        },
-                        "links": {
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/pagination"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "first": {
-                                  "example": "/product-document?limit=25"
-                                },
-                                "last": {
-                                  "example": "/product-document?limit=25&page=11"
-                                },
-                                "next": {
-                                  "example": "/product-document?limit=25&page=4"
-                                },
-                                "prev": {
-                                  "example": "/product-document?limit=25&page=2"
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Create a new Product Document resources.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "createProductDocument",
-        "parameters": [
-          {
-            "name": "_response",
-            "in": "query",
-            "description": "Data format for response. Empty if none is provided.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "basic",
-                "detail"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductDocument"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Detail of ProductDocument",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "data"
-                  ],
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/ProductDocument"
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/ProductDocument"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/400"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      }
-    },
-    "/search/product-document": {
-      "post": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Search for the Product Document resources.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "searchProductDocument",
-        "parameters": [
-          {
-            "name": "sw-include-search-info",
-            "in": "header",
-            "description": "Controls whether API search information is included in the response. Default is 1 (enabled), will be 0 (disabled) in the next major version.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "0",
-                "1"
-              ],
-              "default": "1"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Criteria"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "List of ProductDocument",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "total": {
-                      "type": "integer"
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/ProductDocument"
-                      }
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/ProductDocument"
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/400"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      }
-    },
-    "/product-document/{id}": {
-      "get": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Detailed information about a Product Document resource.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "getProductDocument",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Identifier for the product_document",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Detail of ProductDocument",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "data"
-                  ],
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/ProductDocument"
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/ProductDocument"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/404"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Delete a Product Document resource.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "deleteProductDocument",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Identifier for the product_document",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            }
-          },
-          {
-            "name": "_response",
-            "in": "query",
-            "description": "Data format for response. Empty if none is provided.",
-            "allowEmptyValue": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "$ref": "#/components/responses/204"
-          },
-          "404": {
-            "$ref": "#/components/responses/404"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Partially update information about a Product Document resource.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "updateProductDocument",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Identifier for the product_document",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            }
-          },
-          {
-            "name": "_response",
-            "in": "query",
-            "description": "Data format for response. Empty if none is provided.",
-            "allowEmptyValue": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "Partially update information about a Product Document resource.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductDocument"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Detail of ProductDocument",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "data"
-                  ],
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/ProductDocument"
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/ProductDocument"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/400"
-          },
-          "404": {
-            "$ref": "#/components/responses/404"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      }
-    },
-    "/aggregate/product-document": {
-      "post": {
-        "tags": [
-          "Product Document"
-        ],
-        "summary": "Aggregate for the Product Document resources.",
-        "description": "Available since: 6.7.17.0",
-        "operationId": "aggregateProductDocument",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "aggregations": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/components/schemas/Aggregation"
-                    }
-                  }
-                },
-                "required": [
-                  "aggregations"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "List of ProductDocument",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "total": {
-                      "type": "integer"
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/ProductDocument"
-                      }
-                    }
-                  }
-                }
-              },
-              "application/vnd.api+json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/success"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/ProductDocument"
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/400"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          }
-        }
-      }
-    },
     "/_action/dsr/appointment/{appointmentId}/join-as-guide": {
       "post": {
         "tags": [
@@ -6482,186 +5941,70 @@
         ]
       }
     },
-    "/_action/order/document-v2/number-range-pattern-collisions": {
-      "get": {
-        "tags": [
-          "Document Management",
-          "Experimental"
-        ],
-        "summary": "List document number ranges whose pattern collides",
-        "description": "Lists the number ranges of the given document number range type that use exactly the given pattern. Document numbers are unique per document type, so two such ranges generate colliding numbers once they reach the same value. Only number range types whose technical name starts with `document_` are considered, for any other type the list is empty. Pass `numberRangeId` to leave that number range out of the result, for example to check the pattern of an existing number range against all others. Experimental API, not part of our backwards compatibility promise, thus this API can introduce breaking changes at any time.",
-        "operationId": "documentV2NumberRangePatternCollisions",
-        "parameters": [
-          {
-            "name": "numberRangeTypeId",
-            "in": "query",
-            "description": "Identifier of the number range type.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            }
-          },
-          {
-            "name": "pattern",
-            "in": "query",
-            "description": "The pattern to check, for example `INV-{n}`.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "numberRangeId",
-            "in": "query",
-            "description": "Identifier of a number range to leave out of the result.",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The colliding number ranges.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "collisions"
-                  ],
-                  "properties": {
-                    "collisions": {
-                      "description": "Number ranges of the given document number range type that use the pattern.",
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "id",
-                          "name"
-                        ],
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "pattern": "^[0-9a-f]{32}$"
-                          },
-                          "name": {
-                            "description": "Translated name of the number range.",
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "A required query parameter is missing or invalid."
-          }
-        }
-      }
-    },
-    "/_action/sales-channel/{salesChannelId}/product-assignment": {
+    "/_action/user/user-recovery/token/check": {
       "post": {
         "tags": [
-          "Sales Channel"
+          "Authorization & Authentication"
         ],
-        "summary": "Assign products to a sales channel",
-        "description": "Makes products visible in a sales channel. Products can be given explicitly by id, through dynamic product groups or through categories. The matching products are resolved on the server, so the number of products is not limited by the API search limit. Products that are already visible in the sales channel are skipped. Categories only contribute main products, dynamic product groups contribute every matching product including variants. A single call writes a bounded number of products and reports `complete: false` when products are left. Repeat the same request until `complete` is `true`, every call continues with the products that are not visible yet.",
-        "operationId": "assignSalesChannelProducts",
-        "parameters": [
-          {
-            "name": "salesChannelId",
-            "in": "path",
-            "description": "Identifier of the sales channel the products are assigned to.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            }
-          }
-        ],
+        "summary": "Check an administration password recovery token",
+        "description": "Checks whether the token from a recovery link can still be used to reset an administration password. Checking a token leaves it available for redemption. The token travels in the request body so that it is not recorded in access logs or caches.",
+        "operationId": "checkUserRecoveryToken",
+        "security": [],
         "requestBody": {
-          "description": "Sources of the products to assign. At least one list should be given, an empty request assigns nothing.",
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SalesChannelProductAssignmentRequest"
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "description": "The token from the recovery link."
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "The products were assigned.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SalesChannelProductAssignmentResponse"
-                }
-              }
-            }
+            "description": "The token is valid."
           },
-          "403": {
-            "description": "Missing privileges. The route requires `product_visibility:create` and `product:read`, plus `product_stream:read` for `productStreamIds` and `category:read` for `categoryIds`."
-          },
-          "404": {
-            "description": "The sales channel or a dynamic product group was not found.",
-            "$ref": "#/components/responses/404"
-          },
-          "422": {
-            "description": "Validation error. An id is not a UUID, a list exceeds its `maxItems` or `visibility` is not one of `10`, `20` and `30`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/failure"
-                }
-              }
-            }
+          "400": {
+            "description": "The token is missing, invalid, expired, its account is no longer eligible, or recovery is disabled."
           }
         }
       }
     },
-    "/_action/unit/unece-codes": {
+    "/_action/user/user-recovery/hash": {
       "get": {
         "tags": [
-          "Unit"
+          "Authorization & Authentication"
         ],
-        "summary": "List the unit codes",
-        "description": "Returns all UN/ECE Recommendation 20 and 21 unit codes that can be saved as `uneceCode` on a unit, with their English name.",
-        "operationId": "getUnitUneceCodes",
+        "summary": "Check an administration password recovery token",
+        "description": "Deprecated in 6.7 and removed in 6.8, because the token appears in the query string. Use POST /_action/user/user-recovery/token/check instead.",
+        "operationId": "checkUserRecoveryHashLegacy",
+        "deprecated": true,
+        "security": [],
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "List of unit codes.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "required": [
-                      "code",
-                      "name"
-                    ],
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "KGM"
-                      },
-                      "name": {
-                        "type": "string",
-                        "example": "kilogram"
-                      }
-                    }
-                  }
-                }
-              }
-            }
+            "description": "The token is valid."
+          },
+          "400": {
+            "description": "The token is missing, invalid, expired, its account is no longer eligible, or recovery is disabled."
           }
         }
       }
