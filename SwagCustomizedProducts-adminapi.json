@@ -10623,6 +10623,37 @@
                     },
                     "type": "object"
                   },
+                  "vatIdCustomers": {
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/country/59716c97497eb9694541f7c3d37b1a4d/vatIdCustomers"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "example": "customer"
+                            },
+                            "id": {
+                              "type": "string",
+                              "example": "f8e17e8f34e86ba95397cc565e675c54"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
                   "orderAddresses": {
                     "properties": {
                       "links": {
@@ -10935,6 +10966,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CustomerAddress"
+            }
+          },
+          "vatIdCustomers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Customer"
             }
           },
           "orderAddresses": {
@@ -12756,6 +12793,10 @@
                 "description": "Last name of the customer.",
                 "type": "string"
               },
+              "displayName": {
+                "description": "The name to render for this customer: the contact person, or the company when a commercial account has none. Runtime field, cannot be used as part of the criteria.",
+                "type": "string"
+              },
               "email": {
                 "description": "Email ID of the customer.",
                 "type": "string"
@@ -12763,6 +12804,11 @@
               "title": {
                 "description": "Titles or honorifics like Mr, Mrs, etc.",
                 "type": "string"
+              },
+              "vatIdCountryId": {
+                "description": "The EU member state whose VAT ID format the first VAT ID matches. Derived from `vatIds` on every write, never entered by the customer.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
               },
               "affiliateCode": {
                 "description": "An affiliate code is an identification option with which website operators can mark outgoing links.",
@@ -13184,6 +13230,35 @@
                     },
                     "type": "object"
                   },
+                  "vatIdCountry": {
+                    "properties": {
+                      "links": {
+                        "type": "object",
+                        "properties": {
+                          "related": {
+                            "type": "string",
+                            "format": "uri-reference",
+                            "example": "/customer/ce26601dac0dea138b7295f02b7620a7/vatIdCountry"
+                          }
+                        }
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "example": "country"
+                          },
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{32}$",
+                            "example": "b01176105e623fc94b48df68280eabea"
+                          }
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
                   "addresses": {
                     "description": "All addresses saved for the customer",
                     "properties": {
@@ -13567,6 +13642,10 @@
             "description": "Last name of the customer.",
             "type": "string"
           },
+          "displayName": {
+            "description": "The name to render for this customer: the contact person, or the company when a commercial account has none. Runtime field, cannot be used as part of the criteria.",
+            "type": "string"
+          },
           "email": {
             "description": "Email ID of the customer.",
             "type": "string"
@@ -13574,6 +13653,11 @@
           "title": {
             "description": "Titles or honorifics like Mr, Mrs, etc.",
             "type": "string"
+          },
+          "vatIdCountryId": {
+            "description": "The EU member state whose VAT ID format the first VAT ID matches. Derived from `vatIds` on every write, never entered by the customer.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
           },
           "affiliateCode": {
             "description": "An affiliate code is an identification option with which website operators can mark outgoing links.",
@@ -13758,6 +13842,9 @@
           "salutation": {
             "$ref": "#/components/schemas/Salutation",
             "description": "Customer salutation (e.g., Mr., Mrs., Ms.)"
+          },
+          "vatIdCountry": {
+            "$ref": "#/components/schemas/Country"
           },
           "addresses": {
             "description": "All addresses saved for the customer",
@@ -14912,10 +14999,10 @@
           {
             "required": [
               "id",
-              "name",
               "min",
               "max",
-              "unit"
+              "unit",
+              "name"
             ],
             "properties": {
               "id": {
@@ -15031,10 +15118,10 @@
         "description": "Added since version: 6.0.0.0",
         "required": [
           "id",
-          "name",
           "min",
           "max",
-          "unit"
+          "unit",
+          "name"
         ],
         "properties": {
           "id": {
@@ -15573,6 +15660,10 @@
                 "description": "Whether to display the customer VAT ID.",
                 "type": "boolean"
               },
+              "displayInCustomerAccount": {
+                "description": "Whether documents of this type are shown in the customer account once sent.",
+                "type": "boolean"
+              },
               "customFields": {
                 "type": "object"
               },
@@ -15775,6 +15866,10 @@
           },
           "displayCustomerVatId": {
             "description": "Whether to display the customer VAT ID.",
+            "type": "boolean"
+          },
+          "displayInCustomerAccount": {
+            "description": "Whether documents of this type are shown in the customer account once sent.",
             "type": "boolean"
           },
           "customFields": {
@@ -17616,7 +17711,8 @@
                 "readOnly": true
               },
               "mcpAllowlist": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "customFields": {
                 "type": "object"
@@ -17809,7 +17905,8 @@
             "readOnly": true
           },
           "mcpAllowlist": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "customFields": {
             "type": "object"
@@ -25536,6 +25633,10 @@
                 "description": "Name of the company.",
                 "type": "string"
               },
+              "displayName": {
+                "description": "The name to render for this order customer: the contact person, or the company when there is none. Runtime field, cannot be used as part of the criteria.",
+                "type": "string"
+              },
               "title": {
                 "description": "Title name given to the customer like Dr, prof. etc.",
                 "type": "string"
@@ -25715,6 +25816,10 @@
           },
           "company": {
             "description": "Name of the company.",
+            "type": "string"
+          },
+          "displayName": {
+            "description": "The name to render for this order customer: the contact person, or the company when there is none. Runtime field, cannot be used as part of the criteria.",
             "type": "string"
           },
           "title": {
@@ -32189,8 +32294,8 @@
           {
             "required": [
               "id",
-              "name",
-              "productId"
+              "productId",
+              "name"
             ],
             "properties": {
               "id": {
@@ -32356,8 +32461,8 @@
         "description": "Added since version: 6.1.0.0",
         "required": [
           "id",
-          "name",
-          "productId"
+          "productId",
+          "name"
         ],
         "properties": {
           "id": {
@@ -49830,12 +49935,14 @@
                 "readOnly": true
               },
               "mcpAllowlist": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "lastUpdatedPasswordAt": {
                 "description": "Parameter that indicates when the password was last updated by the user.",
                 "type": "string",
-                "format": "date-time"
+                "format": "date-time",
+                "readOnly": true
               },
               "timeZone": {
                 "description": "Time configuration in the user's profile.",
@@ -50323,12 +50430,14 @@
             "readOnly": true
           },
           "mcpAllowlist": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "lastUpdatedPasswordAt": {
             "description": "Parameter that indicates when the password was last updated by the user.",
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "readOnly": true
           },
           "timeZone": {
             "description": "Time configuration in the user's profile.",
@@ -52782,6 +52891,47 @@
               "null"
             ],
             "description": "The current latest revision defined for the consent. null when the consent does not use revisions."
+          }
+        }
+      },
+      "ProductExportValidationResult": {
+        "type": "object",
+        "required": [
+          "content",
+          "errors"
+        ],
+        "properties": {
+          "content": {
+            "description": "Rendered export content as UTF-8.",
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "message",
+                "line",
+                "column"
+              ],
+              "properties": {
+                "message": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "column": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              }
+            }
           }
         }
       },
