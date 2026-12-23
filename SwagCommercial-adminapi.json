@@ -50027,11 +50027,28 @@
         },
         "responses": {
           "200": {
-            "description": "Execute the delayed tasks success.",
+            "description": "The outcome of each given delayed task.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": [
+                    "outcomes"
+                  ],
+                  "properties": {
+                    "outcomes": {
+                      "description": "The outcome per given identifier. A task is skipped if it does not exist or is already running.",
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string",
+                        "enum": [
+                          "executed",
+                          "failed",
+                          "skipped"
+                        ]
+                      }
+                    }
+                  },
                   "additionalProperties": false
                 }
               }
@@ -50040,6 +50057,16 @@
           "401": {
             "$ref": "#/components/responses/401",
             "description": "Authorization information is missing or invalid."
+          },
+          "409": {
+            "description": "Delayed tasks are already being executed. None of the given tasks were executed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/failure"
+                }
+              }
+            }
           },
           "500": {
             "description": "The identifiers are missing or invalid, or the commercial license check failed.",
@@ -51853,6 +51880,51 @@
         }
       }
     },
+    "/_action/return-management/sales-channel/{salesChannelId}/reasons": {
+      "get": {
+        "tags": [
+          "Admin API",
+          "Order Return Management"
+        ],
+        "summary": "Get the return reasons a sales channel offers",
+        "description": "Returns the identifiers of the active return reasons a sales channel offers, by priority: its own reasons, or the reasons for all sales channels while it inherits them, and the default reason.",
+        "operationId": "getSalesChannelReturnReasonIds",
+        "parameters": [
+          {
+            "name": "salesChannelId",
+            "in": "path",
+            "description": "Identifier of the sales channel",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The identifiers of the return reasons, by priority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          }
+        }
+      }
+    },
     "/_action/return-management/sales-channel/{salesChannelId}/reasons/remove-inheritance": {
       "post": {
         "tags": [
@@ -51860,7 +51932,7 @@
           "Order Return Management"
         ],
         "summary": "Give a sales channel its own return reasons",
-        "description": "Replaces the return reasons of the sales channel with copies of the reasons for all sales channels, except the default reason, in one transaction.",
+        "description": "Replaces the return reasons of the sales channel with copies of the reasons for all sales channels, except the default reason, in one transaction. The sales channel stops inheriting the reasons also when there is no reason to copy: it then offers only the default reason until the merchant adds its own.",
         "operationId": "removeReturnReasonInheritance",
         "parameters": [
           {
@@ -51894,7 +51966,7 @@
           "Order Return Management"
         ],
         "summary": "Let a sales channel inherit the return reasons",
-        "description": "Deletes the return reasons of the sales channel, so it uses the reasons for all sales channels again.",
+        "description": "Deletes the return reasons of the sales channel and lets it inherit the reasons for all sales channels again.",
         "operationId": "restoreReturnReasonInheritance",
         "parameters": [
           {
@@ -52667,6 +52739,265 @@
           },
           "401": {
             "$ref": "#/components/responses/401"
+          }
+        }
+      }
+    },
+    "/app-system/{appName}/acl-token": {
+      "post": {
+        "tags": [
+          "App System"
+        ],
+        "summary": "Generate a signed ACL token for an app",
+        "description": "Generates a short-lived JWT that is signed with the secret the app backend returned during registration (the shop secret) and contains the ACL privileges the app and an Administration user have in common. An app backend verifies the token locally to authorize requests of its Administration modules, without calling the shop. The token is a permission snapshot and not a login credential.\n\nCall it as an Administration user who is an admin or has the `app.all` or `app.<appName>` privilege, or with the integration of the app itself together with the `sw-app-user-id` header. Other integrations and requests without a user are rejected.",
+        "operationId": "generateAppAclToken",
+        "parameters": [
+          {
+            "name": "appName",
+            "in": "path",
+            "description": "Technical name of the app the token is generated for.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the signed token and its expiry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "token",
+                    "expiresAt"
+                  ],
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "description": "JWT signed with HS256 and the secret the app backend returned during registration (the shop secret). Its claims are `iss` (shop ID), `aud` (`app:<appName>`), `sub` (Administration user ID), `iat`, `nbf`, `exp`, `jti`, `shopId`, `shopUrl`, `appName`, `appVersion`, `integrationId` and `permissions`, the list of ACL privileges such as `product:read`."
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Point in time at which the token expires."
+                    }
+                  }
+                },
+                "example": {
+                  "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzaG9wLWlkIn0.c2lnbmF0dXJl",
+                  "expiresAt": "2026-12-02T10:05:00+00:00"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The app has no secret to sign the token with."
+          },
+          "401": {
+            "description": "Unauthorized Access."
+          },
+          "403": {
+            "description": "Forbidden. The user lacks access to the app, the integration does not belong to the app or the request has no Administration user."
+          },
+          "404": {
+            "description": "App not found or not active."
+          }
+        },
+        "security": [
+          {
+            "oAuth": [
+              "admin"
+            ]
+          }
+        ]
+      }
+    },
+    "/_action/product/document-upload-settings": {
+      "get": {
+        "tags": [
+          "Product Document"
+        ],
+        "summary": "Get the upload settings of product documents",
+        "description": "Returns the `shopware.product_documents` settings: allowed file types and file size. `ProductDocumentAllowedExtensionsEvent` can change the file types, and only types allowed for public media are returned.",
+        "operationId": "getProductDocumentUploadSettings",
+        "responses": {
+          "200": {
+            "description": "The upload settings of product documents.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "allowedExtensions",
+                    "allowedMimeTypesByExtension",
+                    "maxFileSize"
+                  ],
+                  "properties": {
+                    "allowedExtensions": {
+                      "description": "File types a document can have, lower case.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "allowedMimeTypesByExtension": {
+                      "description": "Known MIME types for each file type. The keys are exactly the values of `allowedExtensions`. An empty list means that no MIME type is known; the file type is still allowed.",
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "maxFileSize": {
+                      "description": "Largest file a document can have, in bytes.",
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          }
+        }
+      }
+    },
+    "/_action/translation/source": {
+      "post": {
+        "tags": [
+          "Translation Management"
+        ],
+        "summary": "Choose the source of the translations",
+        "description": "Chooses whether the translations are always read from the package of the installed Shopware release, and updates all installed translations from the chosen source.",
+        "operationId": "translationSource",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "useReleasePackage"
+                ],
+                "properties": {
+                  "useReleasePackage": {
+                    "description": "Read the package of the installed Shopware release instead of the newest translations.",
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The locales that were updated and the ones skipped as already up to date.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updated": {
+                      "description": "Locale codes that were downloaded and installed.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "skipped": {
+                      "description": "Locale codes that were already up to date.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "unavailable": {
+                      "description": "Requested locale codes that have no translation available and were not installed.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The source cannot be chosen. Error code `SYSTEM__TRANSLATION_RELEASE_PACKAGE_UNAVAILABLE` when there is no translation package for the installed Shopware version, `SYSTEM__TRANSLATION_RELEASE_PACKAGE_ENFORCED` when the source is set by the configuration `shopware.translation.enforce_release_package`."
+          }
+        }
+      }
+    },
+    "/_action/user/user-recovery/token/check": {
+      "post": {
+        "tags": [
+          "Authorization & Authentication"
+        ],
+        "summary": "Check an administration password recovery token",
+        "description": "Checks whether the token from a recovery link can still be used to reset an administration password. Checking a token leaves it available for redemption. The token travels in the request body so that it is not recorded in access logs or caches.",
+        "operationId": "checkUserRecoveryToken",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "description": "The token from the recovery link."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The token is valid."
+          },
+          "400": {
+            "description": "The token is missing, invalid, expired, its account is no longer eligible, or recovery is disabled."
+          }
+        }
+      }
+    },
+    "/_action/user/user-recovery/hash": {
+      "get": {
+        "tags": [
+          "Authorization & Authentication"
+        ],
+        "summary": "Check an administration password recovery token",
+        "description": "Deprecated in 6.7 and removed in 6.8, because the token appears in the query string. Use POST /_action/user/user-recovery/token/check instead.",
+        "operationId": "checkUserRecoveryHashLegacy",
+        "deprecated": true,
+        "security": [],
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The token is valid."
+          },
+          "400": {
+            "description": "The token is missing, invalid, expired, its account is no longer eligible, or recovery is disabled."
           }
         }
       }
@@ -55196,7 +55527,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -55724,7 +56056,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "integration": {
             "$ref": "#/components/schemas/Integration"
@@ -55851,7 +56184,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -55943,7 +56277,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "app": {
             "$ref": "#/components/schemas/App"
@@ -56087,7 +56422,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -56178,7 +56514,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "app": {
             "$ref": "#/components/schemas/App"
@@ -56273,7 +56610,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -56427,7 +56765,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "app": {
             "$ref": "#/components/schemas/App"
@@ -56921,7 +57260,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -57045,7 +57385,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "app": {
             "$ref": "#/components/schemas/App"
@@ -58300,7 +58641,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -58387,7 +58729,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "app": {
             "$ref": "#/components/schemas/App"
@@ -59093,7 +59436,8 @@
               },
               "creator": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "createdAt": {
                 "type": "string",
@@ -59108,10 +59452,12 @@
               "extensions": {
                 "properties": {
                   "documentPortalBreadcrumb": {
-                    "type": "object"
+                    "type": "object",
+                    "readOnly": true
                   },
                   "documentPortalReferences": {
-                    "type": "object"
+                    "type": "object",
+                    "readOnly": true
                   }
                 },
                 "type": "object"
@@ -59674,7 +60020,8 @@
           },
           "creator": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "createdAt": {
             "type": "string",
@@ -59689,10 +60036,12 @@
           "extensions": {
             "properties": {
               "documentPortalBreadcrumb": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "documentPortalReferences": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               }
             },
             "type": "object"
@@ -59810,7 +60159,8 @@
               },
               "creator": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "payload": {
                 "type": "object",
@@ -60061,7 +60411,8 @@
           },
           "creator": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "payload": {
             "type": "object",
@@ -60160,7 +60511,8 @@
               },
               "creator": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "createdAt": {
                 "type": "string",
@@ -60415,7 +60767,8 @@
           },
           "creator": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "createdAt": {
             "type": "string",
@@ -60660,7 +61013,8 @@
               },
               "creator": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "createdAt": {
                 "type": "string",
@@ -60866,7 +61220,8 @@
           },
           "creator": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "createdAt": {
             "type": "string",
@@ -61115,7 +61470,8 @@
               "itemCount": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "readOnly": true
               },
               "createdById": {
                 "type": "string",
@@ -61150,7 +61506,8 @@
               },
               "creator": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "createdAt": {
                 "type": "string",
@@ -61165,10 +61522,12 @@
               "extensions": {
                 "properties": {
                   "documentPortalReferences": {
-                    "type": "object"
+                    "type": "object",
+                    "readOnly": true
                   },
                   "documentPortalBreadcrumb": {
-                    "type": "object"
+                    "type": "object",
+                    "readOnly": true
                   }
                 },
                 "type": "object"
@@ -61667,7 +62026,8 @@
           "itemCount": {
             "description": "Runtime field, cannot be used as part of the criteria.",
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "readOnly": true
           },
           "createdById": {
             "type": "string",
@@ -61702,7 +62062,8 @@
           },
           "creator": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "createdAt": {
             "type": "string",
@@ -61717,10 +62078,12 @@
           "extensions": {
             "properties": {
               "documentPortalReferences": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "documentPortalBreadcrumb": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               }
             },
             "type": "object"
@@ -63791,10 +64154,12 @@
               "extensions": {
                 "properties": {
                   "organizationBreadcrumb": {
-                    "type": "object"
+                    "type": "object",
+                    "readOnly": true
                   },
                   "organizationInheritance": {
-                    "type": "object"
+                    "type": "object",
+                    "readOnly": true
                   },
                   "advancedProductCatalogs": {
                     "properties": {
@@ -64476,10 +64841,12 @@
           "extensions": {
             "properties": {
               "organizationBreadcrumb": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "organizationInheritance": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "advancedProductCatalogs": {
                 "properties": {
@@ -66526,7 +66893,8 @@
               },
               "default": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "createdAt": {
                 "type": "string",
@@ -66764,7 +67132,8 @@
           },
           "default": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "createdAt": {
             "type": "string",
@@ -66965,7 +67334,8 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/Price"
-                }
+                },
+                "readOnly": true
               },
               "createdAt": {
                 "type": "string",
@@ -67246,7 +67616,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Price"
-            }
+            },
+            "readOnly": true
           },
           "createdAt": {
             "type": "string",
@@ -67352,7 +67723,8 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/Price"
-                }
+                },
+                "readOnly": true
               },
               "quantity": {
                 "type": "integer",
@@ -67466,7 +67838,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Price"
-            }
+            },
+            "readOnly": true
           },
           "quantity": {
             "type": "integer",
@@ -69889,7 +70262,8 @@
                 "type": "array",
                 "items": {
                   "type": "string"
-                }
+                },
+                "readOnly": true
               },
               "displayGroup": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
@@ -70128,7 +70502,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -70350,7 +70725,8 @@
                     "type": "object"
                   },
                   "search": {
-                    "type": "object"
+                    "type": "object",
+                    "readOnly": true
                   },
                   "quoteLineItems": {
                     "properties": {
@@ -70545,7 +70921,8 @@
                   "bundleItemsCount": {
                     "description": "Runtime-only number of currently available bundle items used for storefront display and validation. Runtime field, cannot be used as part of the criteria.",
                     "type": "integer",
-                    "format": "int64"
+                    "format": "int64",
+                    "readOnly": true
                   },
                   "bundleConfiguration": {
                     "description": "Bundle-level configuration row (priority, future bundle-wide attributes). 1:1 with the bundle; CASCADE-deleted with the bundle.",
@@ -72042,7 +72419,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "readOnly": true
           },
           "displayGroup": {
             "description": "Runtime field, cannot be used as part of the criteria.",
@@ -72281,7 +72659,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -72503,7 +72882,8 @@
                 "type": "object"
               },
               "search": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "quoteLineItems": {
                 "properties": {
@@ -72698,7 +73078,8 @@
               "bundleItemsCount": {
                 "description": "Runtime-only number of currently available bundle items used for storefront display and validation. Runtime field, cannot be used as part of the criteria.",
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "readOnly": true
               },
               "bundleConfiguration": {
                 "description": "Bundle-level configuration row (priority, future bundle-wide attributes). 1:1 with the bundle; CASCADE-deleted with the bundle.",
@@ -74150,7 +74531,8 @@
               "visibleChildCount": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "readOnly": true
               },
               "name": {
                 "type": "string"
@@ -74213,6 +74595,7 @@
               "cmsPageIdSwitched": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
                 "type": "boolean",
+                "readOnly": true,
                 "deprecated": true
               },
               "createdAt": {
@@ -74226,12 +74609,14 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
                   "search": {
-                    "type": "object"
+                    "type": "object",
+                    "readOnly": true
                   },
                   "advancedProductCatalogs": {
                     "properties": {
@@ -74803,7 +75188,8 @@
           "visibleChildCount": {
             "description": "Runtime field, cannot be used as part of the criteria.",
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "readOnly": true
           },
           "name": {
             "type": "string"
@@ -74866,6 +75252,7 @@
           "cmsPageIdSwitched": {
             "description": "Runtime field, cannot be used as part of the criteria.",
             "type": "boolean",
+            "readOnly": true,
             "deprecated": true
           },
           "createdAt": {
@@ -74879,12 +75266,14 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
               "search": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "advancedProductCatalogs": {
                 "properties": {
@@ -75094,7 +75483,8 @@
                 "type": "string"
               },
               "locked": {
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "name": {
                 "description": "Unique name of the CMS Block.",
@@ -75299,7 +75689,8 @@
             "type": "string"
           },
           "locked": {
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "name": {
             "description": "Unique name of the CMS Block.",
@@ -75441,7 +75832,8 @@
                 "type": "object"
               },
               "locked": {
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "createdAt": {
                 "type": "string",
@@ -75454,7 +75846,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -75700,7 +76093,8 @@
             "type": "object"
           },
           "locked": {
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "createdAt": {
             "type": "string",
@@ -75713,7 +76107,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "sections": {
             "description": "Content sections within the CMS page (layout blocks containing slots)",
@@ -75794,7 +76189,8 @@
                 ]
               },
               "locked": {
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "name": {
                 "description": "Name of the CMS section defined.",
@@ -75991,7 +76387,8 @@
             ]
           },
           "locked": {
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "name": {
             "description": "Name of the CMS section defined.",
@@ -76096,7 +76493,8 @@
                 "pattern": "^[0-9a-f]{32}$"
               },
               "fieldConfig": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "type": {
                 "description": "It indicates the types of content that can be defined within the slot which includes `image`, `text`, `form`, `product-listing`, `category-navigation`, `product-box`, `buy-box`, `sidebar-filter`, etc.",
@@ -76107,7 +76505,8 @@
                 "type": "string"
               },
               "locked": {
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "config": {
                 "type": "object"
@@ -76135,7 +76534,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -76198,7 +76598,8 @@
             "pattern": "^[0-9a-f]{32}$"
           },
           "fieldConfig": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "type": {
             "description": "It indicates the types of content that can be defined within the slot which includes `image`, `text`, `form`, `product-listing`, `category-navigation`, `product-box`, `buy-box`, `sidebar-filter`, etc.",
@@ -76209,7 +76610,8 @@
             "type": "string"
           },
           "locked": {
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "config": {
             "type": "object"
@@ -76237,7 +76639,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "block": {
             "$ref": "#/components/schemas/CmsBlock"
@@ -76386,7 +76789,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -76881,7 +77285,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -77086,7 +77491,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -77304,7 +77710,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -77439,7 +77846,8 @@
               },
               "isSystemDefault": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "taxFreeFrom": {
                 "description": "The value from which the tax must be exempted.",
@@ -77502,7 +77910,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -77965,7 +78374,8 @@
           },
           "isSystemDefault": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "taxFreeFrom": {
             "description": "The value from which the tax must be exempted.",
@@ -78028,7 +78438,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -78535,11 +78946,13 @@
               },
               "cmsAware": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "storeApiAware": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "customFieldsAware": {
                 "description": "Parameter that indicates the areas in which the custom field is supported.",
@@ -78602,11 +79015,13 @@
           },
           "cmsAware": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "storeApiAware": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "customFieldsAware": {
             "description": "Parameter that indicates the areas in which the custom field is supported.",
@@ -79603,7 +80018,8 @@
               },
               "displayName": {
                 "description": "The name to render for this customer: the contact person, or the company when a commercial account has none. Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "email": {
                 "description": "Email ID of the customer.",
@@ -81347,7 +81763,8 @@
           },
           "displayName": {
             "description": "The name to render for this customer: the contact person, or the company when a commercial account has none. Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "email": {
             "description": "Email ID of the customer.",
@@ -82584,7 +83001,8 @@
               },
               "hash": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "customFields": {
                 "type": "object"
@@ -82967,7 +83385,8 @@
           },
           "hash": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "customFields": {
             "type": "object"
@@ -83218,7 +83637,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -83475,7 +83895,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -84256,7 +84677,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -84375,7 +84797,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "shippingMethods": {
             "type": "array",
@@ -85651,7 +86074,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -85825,7 +86249,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -87179,7 +87604,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -87287,7 +87713,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "importExportLogs": {
             "type": "array",
@@ -87700,7 +88127,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -87895,7 +88323,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "tags": {
             "type": "array",
@@ -89283,7 +89712,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -89394,7 +89824,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "languages": {
             "type": "array",
@@ -89548,7 +89979,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -89634,7 +90066,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "salesChannels": {
             "type": "array",
@@ -89703,7 +90136,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -89828,7 +90262,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "mailTemplateType": {
             "$ref": "#/components/schemas/MailTemplateType"
@@ -89925,7 +90360,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -90008,7 +90444,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "mailTemplates": {
             "type": "array",
@@ -90284,7 +90721,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -90379,7 +90817,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "measurementSystem": {
             "$ref": "#/components/schemas/MeasurementSystem"
@@ -90423,7 +90862,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -90497,7 +90937,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "units": {
             "type": "array",
@@ -90568,6 +91009,14 @@
               "config": {
                 "type": "object"
               },
+              "aiOrigin": {
+                "description": "Whether the image was made (`ai_generated`) or changed (`ai_modified`) with generative AI, `null` if there is no such signal. The value is self-declared by the uploader and not verified: the Administration detects it from the C2PA or XMP metadata of an uploaded file, without validating the C2PA signature; otherwise the uploader sets it.",
+                "type": "string",
+                "enum": [
+                  "ai_generated",
+                  "ai_modified"
+                ]
+              },
               "alt": {
                 "type": "string"
               },
@@ -90576,14 +91025,16 @@
               },
               "url": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "path": {
                 "type": "string"
               },
               "hasFile": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "private": {
                 "description": "When `true`, the media display is kept private.",
@@ -90593,7 +91044,8 @@
                 "type": "object"
               },
               "fileHash": {
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "createdAt": {
                 "type": "string",
@@ -90606,7 +91058,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -91788,6 +92241,14 @@
           "config": {
             "type": "object"
           },
+          "aiOrigin": {
+            "description": "Whether the image was made (`ai_generated`) or changed (`ai_modified`) with generative AI, `null` if there is no such signal. The value is self-declared by the uploader and not verified: the Administration detects it from the C2PA or XMP metadata of an uploaded file, without validating the C2PA signature; otherwise the uploader sets it.",
+            "type": "string",
+            "enum": [
+              "ai_generated",
+              "ai_modified"
+            ]
+          },
           "alt": {
             "type": "string"
           },
@@ -91796,14 +92257,16 @@
           },
           "url": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "path": {
             "type": "string"
           },
           "hasFile": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "private": {
             "description": "When `true`, the media display is kept private.",
@@ -91813,7 +92276,8 @@
             "type": "object"
           },
           "fileHash": {
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "createdAt": {
             "type": "string",
@@ -91826,7 +92290,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -92313,7 +92778,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -92394,7 +92860,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "media": {
             "$ref": "#/components/schemas/Media"
@@ -93087,7 +93554,13 @@
               },
               "url": {
                 "description": "Public url of media thumbnail. Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
+              },
+              "aiOrigin": {
+                "description": "The AI origin of the media of the thumbnail. Runtime field, cannot be used as part of the criteria.",
+                "type": "string",
+                "readOnly": true
               },
               "path": {
                 "type": "string"
@@ -93209,7 +93682,13 @@
           },
           "url": {
             "description": "Public url of media thumbnail. Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
+          },
+          "aiOrigin": {
+            "description": "The AI origin of the media of the thumbnail. Runtime field, cannot be used as part of the criteria.",
+            "type": "string",
+            "readOnly": true
           },
           "path": {
             "type": "string"
@@ -93999,7 +94478,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -94153,7 +94633,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "type": {
             "$ref": "#/components/schemas/NumberRangeType"
@@ -94512,7 +94993,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -94623,7 +95105,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "numberRanges": {
             "type": "array",
@@ -96721,7 +97204,8 @@
               },
               "hash": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "customFields": {
                 "type": "object"
@@ -96988,7 +97472,8 @@
           },
           "hash": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "customFields": {
             "type": "object"
@@ -97089,7 +97574,8 @@
               },
               "displayName": {
                 "description": "The name to render for this order customer: the contact person, or the company when there is none. Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "title": {
                 "description": "Title name given to the customer like Dr, prof. etc.",
@@ -97274,7 +97760,8 @@
           },
           "displayName": {
             "description": "The name to render for this order customer: the contact person, or the company when there is none. Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "title": {
             "description": "Title name given to the customer like Dr, prof. etc.",
@@ -97957,17 +98444,20 @@
               "unitPrice": {
                 "description": "Price of product per item (where, quantity=1).",
                 "type": "number",
-                "format": "float"
+                "format": "float",
+                "readOnly": true
               },
               "totalPrice": {
                 "description": "Cost of product based on quantity.",
                 "type": "number",
-                "format": "float"
+                "format": "float",
+                "readOnly": true
               },
               "quantity": {
                 "description": "Number of items of each product.",
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "readOnly": true
               },
               "customFields": {
                 "type": "object"
@@ -98152,17 +98642,20 @@
           "unitPrice": {
             "description": "Price of product per item (where, quantity=1).",
             "type": "number",
-            "format": "float"
+            "format": "float",
+            "readOnly": true
           },
           "totalPrice": {
             "description": "Cost of product based on quantity.",
             "type": "number",
-            "format": "float"
+            "format": "float",
+            "readOnly": true
           },
           "quantity": {
             "description": "Number of items of each product.",
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "readOnly": true
           },
           "customFields": {
             "type": "object"
@@ -98355,12 +98848,14 @@
               "unitPrice": {
                 "description": "Price of product per item (where, quantity=1).",
                 "type": "number",
-                "format": "float"
+                "format": "float",
+                "readOnly": true
               },
               "totalPrice": {
                 "description": "Cost of product based on quantity.",
                 "type": "number",
-                "format": "float"
+                "format": "float",
+                "readOnly": true
               },
               "description": {
                 "description": "Description of line items in an order.",
@@ -98919,12 +99414,14 @@
           "unitPrice": {
             "description": "Price of product per item (where, quantity=1).",
             "type": "number",
-            "format": "float"
+            "format": "float",
+            "readOnly": true
           },
           "totalPrice": {
             "description": "Cost of product based on quantity.",
             "type": "number",
-            "format": "float"
+            "format": "float",
+            "readOnly": true
           },
           "description": {
             "description": "Description of line items in an order.",
@@ -100786,7 +101283,7 @@
                 "type": "string"
               },
               "salesChannelId": {
-                "description": "Sales channel the reason belongs to. Reasons without a sales channel apply to every sales channel that defines none of its own.",
+                "description": "Sales channel the reason belongs to. Reasons without a sales channel apply to every sales channel that inherits them. The default reason applies to every sales channel.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
@@ -100805,7 +101302,8 @@
               },
               "locked": {
                 "description": "Locked reasons, like the default reason, can neither be changed nor deleted.",
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "createdAt": {
                 "type": "string",
@@ -100818,7 +101316,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -100877,7 +101376,7 @@
             "type": "string"
           },
           "salesChannelId": {
-            "description": "Sales channel the reason belongs to. Reasons without a sales channel apply to every sales channel that defines none of its own.",
+            "description": "Sales channel the reason belongs to. Reasons without a sales channel apply to every sales channel that inherits them. The default reason applies to every sales channel.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
@@ -100896,7 +101395,8 @@
           },
           "locked": {
             "description": "Locked reasons, like the default reason, can neither be changed nor deleted.",
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "createdAt": {
             "type": "string",
@@ -100909,7 +101409,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "lineItems": {
             "description": "Return line items that were requested with this reason. They keep the reason text when the reason is deleted.",
@@ -100966,7 +101467,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -101078,7 +101580,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "salesChannel": {
             "$ref": "#/components/schemas/SalesChannel",
@@ -102822,7 +103325,8 @@
               },
               "shortName": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "createdAt": {
                 "type": "string",
@@ -102835,7 +103339,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -103284,7 +103789,8 @@
           },
           "shortName": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "createdAt": {
             "type": "string",
@@ -103297,7 +103803,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -103578,7 +104085,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -103726,7 +104234,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "paymentMethods": {
             "type": "array",
@@ -104106,7 +104615,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -104273,7 +104783,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "product": {
             "$ref": "#/components/schemas/Product"
@@ -104544,7 +105055,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -104668,7 +105180,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "product": {
             "$ref": "#/components/schemas/Product"
@@ -104935,6 +105448,10 @@
               },
               "includeVariants": {
                 "description": "Toggling the product export settings to determine whether or not to include the variants.",
+                "type": "boolean"
+              },
+              "includeInactiveProducts": {
+                "description": "Whether the export also contains inactive products. They have no product page in the storefront.",
                 "type": "boolean"
               },
               "generateByCronjob": {
@@ -105215,6 +105732,10 @@
             "description": "Toggling the product export settings to determine whether or not to include the variants.",
             "type": "boolean"
           },
+          "includeInactiveProducts": {
+            "description": "Whether the export also contains inactive products. They have no product page in the storefront.",
+            "type": "boolean"
+          },
           "generateByCronjob": {
             "description": "To determine whether the product exports are generated by cron jobs or live.",
             "type": "boolean"
@@ -105318,7 +105839,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -105392,7 +105914,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "products": {
             "type": "array",
@@ -105431,7 +105954,8 @@
               },
               "reversed": {
                 "description": "The keywords are revered for the search.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -105495,7 +106019,8 @@
           },
           "reversed": {
             "description": "The keywords are revered for the search.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "language": {
             "$ref": "#/components/schemas/Language"
@@ -105551,12 +106076,14 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
                   "search": {
-                    "type": "object"
+                    "type": "object",
+                    "readOnly": true
                   }
                 },
                 "type": "object"
@@ -105674,12 +106201,14 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
               "search": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               }
             },
             "type": "object"
@@ -106532,7 +107061,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -106642,7 +107172,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "product": {
             "$ref": "#/components/schemas/Product"
@@ -107215,7 +107746,8 @@
                 "pattern": "^[0-9a-f]{32}$"
               },
               "locked": {
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "key": {
                 "type": "string"
@@ -107244,7 +107776,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               }
             },
             "type": "object"
@@ -107267,7 +107800,8 @@
             "pattern": "^[0-9a-f]{32}$"
           },
           "locked": {
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "key": {
             "type": "string"
@@ -107296,7 +107830,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           }
         },
         "type": "object"
@@ -107518,7 +108053,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -107862,7 +108398,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -108811,7 +109348,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -109245,7 +109783,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -110427,7 +110966,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -110521,7 +111061,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "options": {
             "type": "array",
@@ -110572,7 +111113,8 @@
               },
               "combinable": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "customFields": {
                 "type": "object"
@@ -110588,7 +111130,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -110786,7 +111329,8 @@
           },
           "combinable": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "customFields": {
             "type": "object"
@@ -110802,7 +111346,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "media": {
             "$ref": "#/components/schemas/Media"
@@ -113013,15 +113558,18 @@
               },
               "unitPrice": {
                 "type": "number",
-                "format": "float"
+                "format": "float",
+                "readOnly": true
               },
               "totalPrice": {
                 "type": "number",
-                "format": "float"
+                "format": "float",
+                "readOnly": true
               },
               "quantity": {
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "readOnly": true
               },
               "customFields": {
                 "type": "object"
@@ -113203,15 +113751,18 @@
           },
           "unitPrice": {
             "type": "number",
-            "format": "float"
+            "format": "float",
+            "readOnly": true
           },
           "totalPrice": {
             "type": "number",
-            "format": "float"
+            "format": "float",
+            "readOnly": true
           },
           "quantity": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "readOnly": true
           },
           "customFields": {
             "type": "object"
@@ -114275,11 +114826,13 @@
               },
               "unitPrice": {
                 "type": "number",
-                "format": "float"
+                "format": "float",
+                "readOnly": true
               },
               "totalPrice": {
                 "type": "number",
-                "format": "float"
+                "format": "float",
+                "readOnly": true
               },
               "priceDefinition": {
                 "type": "object"
@@ -114772,11 +115325,13 @@
           },
           "unitPrice": {
             "type": "number",
-            "format": "float"
+            "format": "float",
+            "readOnly": true
           },
           "totalPrice": {
             "type": "number",
-            "format": "float"
+            "format": "float",
+            "readOnly": true
           },
           "priceDefinition": {
             "type": "object"
@@ -117139,7 +117694,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -118921,7 +119477,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -120643,7 +121200,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -120737,7 +121295,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "salesChannels": {
             "type": "array",
@@ -120795,7 +121354,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -121102,7 +121662,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -121567,11 +122128,13 @@
               },
               "error": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "url": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "customFields": {
                 "type": "object"
@@ -121716,11 +122279,13 @@
           },
           "error": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "url": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "customFields": {
             "type": "object"
@@ -121971,7 +122536,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -122490,7 +123056,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -123694,7 +124261,8 @@
               "childCount": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -123817,7 +124385,8 @@
           "childCount": {
             "description": "Runtime field, cannot be used as part of the criteria.",
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "readOnly": true
           },
           "scene": {
             "$ref": "#/components/schemas/SpatialScene"
@@ -123886,7 +124455,8 @@
               "childCount": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -124164,7 +124734,8 @@
           "childCount": {
             "description": "Runtime field, cannot be used as part of the criteria.",
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "readOnly": true
           },
           "objects": {
             "type": "array",
@@ -124274,7 +124845,8 @@
               "childCount": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -124408,7 +124980,8 @@
           "childCount": {
             "description": "Runtime field, cannot be used as part of the criteria.",
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "readOnly": true
           },
           "scene": {
             "$ref": "#/components/schemas/SpatialScene"
@@ -124640,7 +125213,8 @@
               "childCount": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -124828,7 +125402,8 @@
           "childCount": {
             "description": "Runtime field, cannot be used as part of the criteria.",
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "readOnly": true
           },
           "media": {
             "$ref": "#/components/schemas/Media"
@@ -124941,7 +125516,8 @@
               "childCount": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
                 "type": "integer",
-                "format": "int64"
+                "format": "int64",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -125101,7 +125677,8 @@
           "childCount": {
             "description": "Runtime field, cannot be used as part of the criteria.",
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "readOnly": true
           },
           "material": {
             "$ref": "#/components/schemas/SpatialSceneMaterial"
@@ -125470,7 +126047,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -125612,7 +126190,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "states": {
             "type": "array",
@@ -126007,7 +126586,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "extensions": {
                 "properties": {
@@ -126592,7 +127172,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "extensions": {
             "properties": {
@@ -127136,7 +127717,8 @@
               "followingNextSchedule": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
                 "type": "string",
-                "format": "date-time"
+                "format": "date-time",
+                "readOnly": true
               },
               "salesChannelId": {
                 "type": "string",
@@ -127820,7 +128402,8 @@
           "followingNextSchedule": {
             "description": "Runtime field, cannot be used as part of the criteria.",
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "readOnly": true
           },
           "salesChannelId": {
             "type": "string",
@@ -128139,7 +128722,8 @@
               },
               "hash": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "customFields": {
                 "type": "object"
@@ -128407,7 +128991,8 @@
           },
           "hash": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "customFields": {
             "type": "object"
@@ -128488,7 +129073,8 @@
               },
               "displayName": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "string"
+                "type": "string",
+                "readOnly": true
               },
               "title": {
                 "type": "string"
@@ -128655,7 +129241,8 @@
           },
           "displayName": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "string"
+            "type": "string",
+            "readOnly": true
           },
           "title": {
             "type": "string"
@@ -128727,7 +129314,8 @@
               },
               "delayed": {
                 "description": "Runtime field, cannot be used as part of the criteria.",
-                "type": "boolean"
+                "type": "boolean",
+                "readOnly": true
               },
               "availabilityRuleId": {
                 "type": "string",
@@ -128744,7 +129332,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -128872,7 +129461,8 @@
           },
           "delayed": {
             "description": "Runtime field, cannot be used as part of the criteria.",
-            "type": "boolean"
+            "type": "boolean",
+            "readOnly": true
           },
           "availabilityRuleId": {
             "type": "string",
@@ -128889,7 +129479,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "subscriptions": {
             "type": "array",
@@ -128962,7 +129553,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -129144,7 +129736,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "availabilityRule": {
             "$ref": "#/components/schemas/Rule"
@@ -129273,32 +129866,40 @@
                 "pattern": "^[0-9a-f]{32}$"
               },
               "eventName": {
+                "description": "Name of the event that triggered the flow.",
                 "type": "string"
               },
               "flowId": {
+                "description": "Identifier of the flow to which this delayed action belongs.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "orderId": {
+                "description": "Identifier of the order for which the flow was triggered.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "orderVersionId": {
+                "description": "Version identifier of the associated order.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "customerId": {
+                "description": "Identifier of the customer for whom the flow was triggered.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
               "executionTime": {
+                "description": "Date and time when the delayed action is due.",
                 "type": "string",
                 "format": "date-time"
               },
               "expired": {
+                "description": "Whether the delayed action is excluded from scheduled execution. It can still be executed manually.",
                 "type": "boolean"
               },
               "delaySequenceId": {
+                "description": "Identifier of the flow sequence that contains the delay.",
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
               },
@@ -129306,7 +129907,13 @@
                 "type": "object"
               },
               "errorMessage": {
+                "description": "Error message of the last failed or interrupted execution. Already set while the delayed action is running.",
                 "type": "string"
+              },
+              "startedAt": {
+                "description": "Date and time when the running or interrupted execution was started.",
+                "type": "string",
+                "format": "date-time"
               },
               "createdAt": {
                 "type": "string",
@@ -129321,6 +129928,7 @@
               "relationships": {
                 "properties": {
                   "order": {
+                    "description": "Order for which the flow was triggered.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -129350,6 +129958,7 @@
                     "type": "object"
                   },
                   "customer": {
+                    "description": "Customer for whom the flow was triggered.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -129379,6 +129988,7 @@
                     "type": "object"
                   },
                   "flow": {
+                    "description": "Flow to which this delayed action belongs.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -129408,6 +130018,7 @@
                     "type": "object"
                   },
                   "sequence": {
+                    "description": "Flow sequence that contains the delay.",
                     "properties": {
                       "links": {
                         "type": "object",
@@ -129457,32 +130068,40 @@
             "pattern": "^[0-9a-f]{32}$"
           },
           "eventName": {
+            "description": "Name of the event that triggered the flow.",
             "type": "string"
           },
           "flowId": {
+            "description": "Identifier of the flow to which this delayed action belongs.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "orderId": {
+            "description": "Identifier of the order for which the flow was triggered.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "orderVersionId": {
+            "description": "Version identifier of the associated order.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "customerId": {
+            "description": "Identifier of the customer for whom the flow was triggered.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
           "executionTime": {
+            "description": "Date and time when the delayed action is due.",
             "type": "string",
             "format": "date-time"
           },
           "expired": {
+            "description": "Whether the delayed action is excluded from scheduled execution. It can still be executed manually.",
             "type": "boolean"
           },
           "delaySequenceId": {
+            "description": "Identifier of the flow sequence that contains the delay.",
             "type": "string",
             "pattern": "^[0-9a-f]{32}$"
           },
@@ -129490,7 +130109,13 @@
             "type": "object"
           },
           "errorMessage": {
+            "description": "Error message of the last failed or interrupted execution. Already set while the delayed action is running.",
             "type": "string"
+          },
+          "startedAt": {
+            "description": "Date and time when the running or interrupted execution was started.",
+            "type": "string",
+            "format": "date-time"
           },
           "createdAt": {
             "type": "string",
@@ -129503,16 +130128,20 @@
             "readOnly": true
           },
           "order": {
-            "$ref": "#/components/schemas/Order"
+            "$ref": "#/components/schemas/Order",
+            "description": "Order for which the flow was triggered."
           },
           "customer": {
-            "$ref": "#/components/schemas/Customer"
+            "$ref": "#/components/schemas/Customer",
+            "description": "Customer for whom the flow was triggered."
           },
           "flow": {
-            "$ref": "#/components/schemas/Flow"
+            "$ref": "#/components/schemas/Flow",
+            "description": "Flow to which this delayed action belongs."
           },
           "sequence": {
-            "$ref": "#/components/schemas/FlowSequence"
+            "$ref": "#/components/schemas/FlowSequence",
+            "description": "Flow sequence that contains the delay."
           }
         },
         "type": "object"
@@ -130474,7 +131103,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -130601,7 +131231,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "availabilityRule": {
             "$ref": "#/components/schemas/Rule"
@@ -130908,7 +131539,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -130988,7 +131620,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "rules": {
             "type": "array",
@@ -131071,7 +131704,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -131272,7 +131906,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "salesChannels": {
             "type": "array",
@@ -131423,7 +132058,8 @@
                 "readOnly": true
               },
               "translated": {
-                "type": "object"
+                "type": "object",
+                "readOnly": true
               },
               "relationships": {
                 "properties": {
@@ -131502,7 +132138,8 @@
             "readOnly": true
           },
           "translated": {
-            "type": "object"
+            "type": "object",
+            "readOnly": true
           },
           "products": {
             "type": "array",
@@ -137141,6 +137778,14 @@
         "type": "string",
         "pattern": "^[0-9a-f]{32}$",
         "description": "Media entity ID"
+      },
+      "MediaAiOrigin": {
+        "type": "string",
+        "enum": [
+          "ai_generated",
+          "ai_modified"
+        ],
+        "description": "Whether the file was generated (`ai_generated`) or edited (`ai_modified`) with generative AI. The value is self-declared by the uploader and not verified."
       },
       "ExternalThumbnail": {
         "type": "object",
